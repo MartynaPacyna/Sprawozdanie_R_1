@@ -129,7 +129,8 @@ Aby dobrze przeprowadzić analizę i zrealizować jej cel, postawiono następuj�
 3.  **Kategoria pociągu i jego zapełnienie:** Czy pociągi wyższych kategorii (np. EIP, EIC) skuteczniej nadrabiają stracony czas na trasie niż pociągi kategorii IC i TLK, oraz czy wysoki poziom napełnienia pociągu wydłuża czas postoju na stacjach i zwiększa ryzyko opóźnienia?
 
 4.  **Analiza geograficzna:** Które stacje kolejowe w Polsce charakteryzują się największą częstotliwością oraz najwyższą medianą opóźnień pociągów PKP Intercity, i czy duże aglomeracje generują wyraźnie większe zakłócenia ruchu niż mniejsze ośrodki?
-```{r} 
+
+```{r}
 #| label: wczytanie-danych
 #| message: false
 #| warning: false
@@ -212,46 +213,112 @@ glimpse(dane_wspolne)
 W celu zidentyfikowania głównych „wąskich gardeł” na sieci kolejowej poukładano dane według stacji. Uwzględniono stacje obsługujące co najmniej 15 kursów w badanej próbie, aby wyeliminować wpływ pojedynczych zdarzeń losowych na małych przystankach.
 
 ```{r}
-#| label: wczytanie-danych-pytanie4
+#| label: tabela-miasta
 #| message: false
 #| warning: false
 
 library(knitr)
-library(tidyverse)
 
-tabel_wybrane <- read_csv("dane/pkp_intercity_delays_dataset/processed_tabular/train_delays_tabular_sample.csv") |>
-  select( station_id, delta_delay, prev_delay_departure_min, category_code, is_node )
-
-stacje_wybrane <- read_csv("dane/pkp_intercity_delays_dataset/raw/stations.csv") |>
-  select( id, name, latitude, longitude )
-
-
-dane_miasta <- tabel_wybrane |>
-  left_join(stacje_wybrane, by = c("station_id" = "id")) |>
-  rename(
-    stacja = name,
-    kategoria = category_code,
-    delta_opoznienia_min = delta_delay,
-    opoznienie_wejsciowe_min = prev_delay_departure_min,
-    czy_wezel = is_node,
-    szerokosc_geo = latitude,
-    dlugosc_geo = longitude
+statystyki_stacji <- dane_wspolne |>
+  group_by(stacja, szerokosc_geo, dlugosc_geo, czy_wezel) |>
+  summarise(
+    liczba_kursow = n(),
+    srednie_opoznienie = mean(opoznienie_min, na.rm = TRUE),
+    mediana_opoznienia = median(opoznienie_min, na.rm = TRUE),
+    srednia_zmiana = mean(delta_opoznienia_min, na.rm = TRUE),
+    odsetek_opoznionych_5min = mean(opoznienie_min > 5, na.rm = TRUE) * 100,
+    .groups = "drop"
   ) |>
-  mutate(
-    stacja = as.factor(stacja),
-    kategoria = as.factor(kategoria),
-    czy_wezel = as.logical(czy_wezel)
-  ) |>
-  # Odrzucanie na
-  filter(
-    !is.na(stacja),
-    !is.na(delta_opoznienia_min),
-    !is.na(szerokosc_geo),
-    !is.na(dlugosc_geo)
-  ) |>
-  select(-station_id) #usunięcie id, bo mamy nazwy
+  arrange(-srednie_opoznienie)
 
-glimpse(dane_miasta)
+statystyki_stacji |>
+  filter(liczba_kursow >= 15) |>
+  slice_head(n = 15) |>
+  select(
+    Stacja = stacja,
+    `Węzeł` = czy_wezel,
+    `Liczba kursów` = liczba_kursow,
+    `Śr. opóźnienie [min]` = srednie_opoznienie,
+    `Mediana [min]` = mediana_opoznienia,
+    `Śr. przyrost [min]` = srednia_zmiana,
+    `Odsetek > 5 min [%]` = odsetek_opoznionych_5min
+  ) |>
+  kable(caption = "15 stacji o najwyższym średnim opóźnieniu (min. 15 kursów)", digits = 2)
+```
+
+```{r}
+#| label: mapa-polski
+#| fig-width: 8
+#| fig-height: 7
+#| message: false
+#| warning: false
+
+library(maps)
+
+polska <- map_data("world", region = "Poland")
+
+ggplot() +
+  geom_polygon(
+    data = polska,
+    aes(x = long, y = lat, group = group),
+    fill = "grey92",
+    color = "white",
+    linewidth = 0.4
+  ) +
+  geom_point(
+    data = arrange(statystyki_stacji, srednie_opoznienie),
+    aes(
+      x = dlugosc_geo,
+      y = szerokosc_geo,
+      size = liczba_kursow,
+      color = srednie_opoznienie
+    ),
+    alpha = 0.65,
+    shape = 16
+  ) +
+  geom_text(
+    data = filter(
+      statystyki_stacji,
+      stacja %in% c(
+        "Warszawa Centralna", "Kraków Główny", "Wrocław Główny",
+        "Poznań Główny", "Gdańsk Główny", "Katowice",
+        "Szczecin Główny", "Lublin Główny", "Białystok", "Bydgoszcz Główna"
+      )
+    ),
+    aes(
+      x = dlugosc_geo,
+      y = szerokosc_geo,
+      label = str_remove(stacja, " Główny| Główna| Centralna")
+    ),
+    vjust = -1.2,
+    size = 3.2,
+    color = "grey15",
+    fontface = "bold"
+  ) +
+  scale_size_continuous(
+    range = c(1.5, 13),
+    name = "Liczba kursów"
+  ) +
+  scale_color_viridis_c(
+    option = "magma",
+    direction = -1,
+    end = 0.88,
+    limits = c(0, 15),
+    oob = scales::squish,
+    name = "Śr. opóźnienie [min]",
+    guide = guide_colorbar(barheight = 8, barwidth = 0.8)
+  ) +
+  coord_quickmap() +
+  theme_void() +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(face = "bold", size = 13, hjust = 0.5),
+    plot.subtitle = element_text(size = 10, color = "grey40", hjust = 0.5)
+  ) +
+  labs(
+    title = "Przestrzenny rozkład opóźnień pociągów PKP Intercity",
+    subtitle = "Wielkość bąbla oznacza natężenie ruchu, a intensywność koloru średnie opóźnienie"
+  )
 ```
 
 ## Bibliografia
