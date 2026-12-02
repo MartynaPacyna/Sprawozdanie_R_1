@@ -4,23 +4,16 @@ format: typst
 editor: visual
 ---
 
-## Quarto
+## Analiza przyczyn opóźnień pociągów PKP Intercity
 
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+Głównym celem analizy jest identyfikacja kluczowych czynników wpływających na powstawanie i narastanie opóźnień pociągów PKP Intercity oraz określenie, które z nich mają największy wpływ na punktualność przejazdów. Wyniki analizy mają dostarczyć przewoźnikowi wiedzy wspierającej optymalizację rozkładów jazdy, lepsze szacowanie rezerw czasowych na najbardziej obciążonych odcinkach oraz efektywniejsze zarządzanie ryzykiem w sytuacjach utrudnień na sieci kolejowej.
 
-## Running Code
+Analizowany zbiór danych pochodzi z portalu Kaggle (1) i został udostępniony na otwartej licencji CC BY-SA 4.0. Ze względu na złożony charakter badania, zbiór integruje informacje pozyskane z trzech głównych źródeł:
 
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+1.  **Rejestry operacyjne i zakłócenia w ruchu pociągów**: Codzienne rozkłady jazdy, rzeczywiste czasy przyjazdów i odjazdów, wartości opóźnień, poziom napełnienia pociągów oraz szczegółowe informacje o zakłóceniach. Dane te są gromadzone za pomocą zautomatyzowanych procesów z publicznych interfejsów informacji pasażerskiej (Portal Pasażera oraz intercity.pl).
+2.  **Stan infrastruktury i mapowanie linii**: Specyfikacje linii kolejowych, tymczasowe ograniczenia prędkości, harmonogramy zamknięć torowych oraz fizyczne parametry infrastruktury torowej, pozyskane z dokumentu „Regulamin Sieci” wydawanego przez PKP Polskie Linie Kolejowe (PKP PLK).
+3.  **Dane meteorologiczne**: Godzinowe pomiary warunków pogodowych, pobierane z interfejsu API Open-Meteo i przypisane przestrzennie do skupisk stacji kolejowych, wyznaczonych na terenie Polski za pomocą algorytmu DBSCAN.
 
-```{r}
-1 + 1
-```
+## Bibliografia
 
-You can add options to executable code like this
-
-```{r}
-#| echo: false
-2 * 2
-```
-
-The `echo: false` option disables the printing of code (only output is displayed).
+\(1\) <https://www.kaggle.com/datasets/marekk13/pkp-intercity-delays-dataset>
