@@ -14,6 +14,16 @@ Analizowany zbiór danych pochodzi z portalu Kaggle (1) i został udostępniony 
 2.  **Stan infrastruktury i mapowanie linii**: Specyfikacje linii kolejowych, tymczasowe ograniczenia prędkości, harmonogramy zamknięć torowych oraz fizyczne parametry infrastruktury torowej, pozyskane z dokumentu „Regulamin Sieci” wydawanego przez PKP Polskie Linie Kolejowe (PKP PLK).
 3.  **Dane meteorologiczne**: Godzinowe pomiary warunków pogodowych, pobierane z interfejsu API Open-Meteo i przypisane przestrzennie do skupisk stacji kolejowych, wyznaczonych na terenie Polski za pomocą algorytmu DBSCAN.
 
+**########tutaj opis zmiennych**
+
+Aby dobrze przeprowadzić analizę i zrealizować jej cel, postawiono następujące pytania badawcze:
+
+1.  **Wpływ infrastruktury i utrudnień na trasie:** Jak parametry infrastruktury oraz prowadzone prace na sieci (zamknięcia torowe, tymczasowe ograniczenia prędkości) wpływają na wielkość opóźnień pociągów? Które stacje i odcinki generują największe problemy z punktualnością i z czego to wynika?
+
+2.  **Rola czynników atmosferycznych:** W jakim stopniu niekorzystne warunki pogodowe  - w szczególności intensywne opady deszczu  - przekładają się na częstotliwość oraz długość opóźnień?
+
+3.  **Kategoria pociągu i jego zapełnienie:** Czy pociągi wyższych kategorii (np. EIP, EIC) skuteczniej nadrabiają stracony czas na trasie niż pociągi kategorii IC i TLK, oraz czy wysoki poziom napełnienia pociągu wydłuża czas postoju na stacjach i zwiększa ryzyko opóźnienia?
+
 ## Bibliografia
 
 \(1\) <https://www.kaggle.com/datasets/marekk13/pkp-intercity-delays-dataset>
