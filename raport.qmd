@@ -8,9 +8,6 @@ editor: visual
 
 ## 1.1. Cel analizy
 
-::: {style="margin-bottom: 25px;"}
-:::
-
 Głównym celem analizy jest identyfikacja kluczowych czynników wpływających na powstawanie i narastanie opóźnień pociągów PKP Intercity oraz określenie, które z nich mają największy wpływ na punktualność przejazdów. Szczególna uwaga zostanie poświęcona zależnościom pomiędzy wielkością opóźnień a warunkami infrastrukturalnymi, organizacją ruchu kolejowego, warunkami atmosferycznymi oraz charakterystyką poszczególnych odcinków tras.
 
 W ramach analizy chcemy również sprawdzić, czy opóźnienia mają tendencję do zwiększania się w miarę pokonywania kolejnych odcinków trasy, czy też istnieją czynniki, które sprzyjają ich ograniczaniu. Istotne będzie także określenie, czy występowanie utrudnień infrastrukturalnych, takich jak zamknięcia torowe lub ograniczenia prędkości, wiąże się z większymi opóźnieniami oraz czy warunki pogodowe mogą mieć znaczenie dla punktualności przejazdów.
@@ -18,9 +15,6 @@ W ramach analizy chcemy również sprawdzić, czy opóźnienia mają tendencję 
 Wyniki analizy mają dostarczyć przewoźnikowi wiedzy wspierającej optymalizację rozkładów jazdy, lepsze szacowanie rezerw czasowych na najbardziej obciążonych odcinkach oraz efektywniejsze zarządzanie ryzykiem w sytuacjach utrudnień na sieci kolejowej. Uzyskane wnioski mogą być również przydatne z perspektywy pasażerów, ponieważ pozwolą lepiej zrozumieć okoliczności sprzyjające powstawaniu opóźnień i wskazać obszary, w których poprawa organizacji ruchu mogłaby przyczynić się do zwiększenia punktualności połączeń kolejowych.
 
 ## 1.2. Źródło pochodzenia danych
-
-::: {style="margin-bottom: 25px;"}
-:::
 
 Analizowany zbiór danych pochodzi z platformy Kaggle (1), gdzie został udostępniony przez użytkownika Marek Kostrz pod nazwą *PKP Intercity Delays Dataset*. Został on opublikowany na licencji Creative Commons Attribution 4.0 International (CC BY 4.0), która pozwala na jego wykorzystywanie i modyfikowanie, pod warunkiem odpowiedniego wskazania autora. Zgodnie z opisem autora zbiór obejmuje informacje dotyczące funkcjonowania pociągów PKP Intercity, występujących zakłóceń w ruchu kolejowym, infrastruktury kolejowej oraz warunków meteorologicznych. Dane zostały zgromadzone i połączone z wykorzystaniem trzech głównych źródeł:
 
@@ -33,9 +27,6 @@ Analizowany zbiór danych pochodzi z platformy Kaggle (1), gdzie został udostę
 Połączenie informacji z tych trzech obszarów umożliwia analizowanie opóźnień pociągów w szerszym kontekście, uwzględniającym zarówno przebieg przejazdów, stan infrastruktury kolejowej, jak i warunki atmosferyczne.
 
 ## 1.3 Charakterystyka zmiennych
-
-::: {style="margin-bottom: 25px;"}
-:::
 
 ### Charakterystyka zmiennych
 
@@ -129,9 +120,6 @@ Poniższe zmienne opisują historyczne dane obliczone w ruchomym oknie obejmują
 
 ## 1.4. Pytania badawcze
 
-::: {style="margin-bottom: 25px;"}
-:::
-
 Aby dobrze przeprowadzić analizę i zrealizować jej cel, postawiono następujące pytania badawcze:
 
 1.  **Wpływ infrastruktury i utrudnień na trasie:** Jak parametry infrastruktury oraz prowadzone prace na sieci (zamknięcia torowe, tymczasowe ograniczenia prędkości) wpływają na wielkość opóźnień pociągów? Które stacje i odcinki generują największe problemy z punktualnością i z czego to wynika?
@@ -141,6 +129,81 @@ Aby dobrze przeprowadzić analizę i zrealizować jej cel, postawiono następuj�
 3.  **Kategoria pociągu i jego zapełnienie:** Czy pociągi wyższych kategorii (np. EIP, EIC) skuteczniej nadrabiają stracony czas na trasie niż pociągi kategorii IC i TLK, oraz czy wysoki poziom napełnienia pociągu wydłuża czas postoju na stacjach i zwiększa ryzyko opóźnienia?
 
 4.  **Analiza geograficzna:** Które stacje kolejowe w Polsce charakteryzują się największą częstotliwością oraz najwyższą medianą opóźnień pociągów PKP Intercity, i czy duże aglomeracje generują wyraźnie większe zakłócenia ruchu niż mniejsze ośrodki?
+```{r} 
+#| label: wczytanie-danych
+#| message: false
+#| warning: false
+
+library(tidyverse)
+#wybrane kolumny, bo nie potrzebujemy wszystkich a te inne niektóre to po porstu juz obliczone głupotki
+
+dane_raw <- read_csv("dane/pkp_intercity_delays_dataset/processed_tabular/train_delays_tabular_sample.csv") |>
+  select(
+    station_id,
+    delta_delay,
+    prev_delay_departure_min,
+    category_code,
+    occupancy_level,
+    day_of_week,
+    is_track_closure,
+    track_closure_length,
+    is_speed_warning,
+    speed_warning_length,
+    temperature_2m,
+    snowfall,
+    is_heavy_precipitation,
+    is_node,
+    num_platforms
+  )
+
+stacje_raw <- read_csv("dane/pkp_intercity_delays_dataset/raw/stations.csv") |>
+  select(
+    id,
+    name,
+    latitude,
+    longitude
+  )
+
+dane_wspolne <- dane_raw |>
+  left_join(stacje_raw, by = c("station_id" = "id")) |>
+  select(
+    stacja = name,
+    kategoria = category_code,
+    poziom_zapelnienia = occupancy_level,
+    dzien_tygodnia = day_of_week,
+    delta_opoznienia_min = delta_delay,
+    opoznienie_min = prev_delay_departure_min,
+    czy_zamkniecie_toru = is_track_closure,
+    dlugosc_zamkniecia_km = track_closure_length,
+    ograniczenie_predkosci = is_speed_warning,
+    dlugosc_ograniczenia_km = speed_warning_length,
+    temperatura_c = temperature_2m,
+    opady_sniegu = snowfall,
+    czy_silne_opady = is_heavy_precipitation,
+    czy_wezel = is_node,
+    liczba_peronow = num_platforms,
+    szerokosc_geo = latitude,
+    dlugosc_geo = longitude
+  ) |>
+  mutate(
+    stacja = as.factor(stacja),
+    kategoria = as.factor(kategoria),
+    poziom_zapelnienia = as.factor(poziom_zapelnienia),
+    dzien_tygodnia = as.factor(dzien_tygodnia),
+    czy_zamkniecie_toru = as.logical(czy_zamkniecie_toru),
+    ograniczenie_predkosci = as.logical(ograniczenie_predkosci),
+    czy_silne_opady = as.logical(czy_silne_opady),
+    czy_wezel = as.logical(czy_wezel)
+  ) |>
+  distinct() |>
+  filter(
+    !is.na(stacja),
+    !is.na(delta_opoznienia_min),
+    !is.na(opoznienie_min)
+  )
+
+glimpse(dane_wspolne)
+```
 
 ## Analiza geograficzna
 
