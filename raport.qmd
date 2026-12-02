@@ -26,26 +26,17 @@ Aby dobrze przeprowadzić analizę i zrealizować jej cel, postawiono następuj�
 
 4.  **Analiza geograficzna:** Które stacje kolejowe w Polsce charakteryzują się największą częstotliwością oraz najwyższą medianą opóźnień pociągów PKP Intercity, i czy duże aglomeracje generują wyraźnie większe zakłócenia ruchu niż mniejsze ośrodki?
 
-## Dane
-
-```{r}
-#| label: wczytanie-danych
-#| message: false
-#| warning: false
-
-library(tidyverse)
-
-tabel <- read_csv("dane/pkp_intercity_delays_dataset/processed_tabular/train_delays_tabular_sample.csv")
-
-glimpse(tabel)
-```
-
 ## Analiza geograficzna
+
+### Ranking stacji o największych opóźnieniach
+W celu zidentyfikowania głównych „wąskich gardeł” na sieci kolejowej poukładano dane według stacji. Uwzględniono stacje obsługujące co najmniej 15 kursów w badanej próbie, aby wyeliminować wpływ pojedynczych zdarzeń losowych na małych przystankach.
 
 ```{r}
 #| label: wczytanie-danych-pytanie4
 #| message: false
 #| warning: false
+
+library(knitr)
 
 tabel_wybrane <- read_csv("dane/pkp_intercity_delays_dataset/processed_tabular/train_delays_tabular_sample.csv") |>
   select( station_id, delta_delay, prev_delay_departure_min, category_code, is_node )
@@ -81,6 +72,7 @@ dane_miasta <- tabel_wybrane |>
 
 glimpse(dane_miasta)
 ```
+
 ## Bibliografia
 
 \(1\) <https://www.kaggle.com/datasets/marekk13/pkp-intercity-delays-dataset>
