@@ -1,20 +1,136 @@
 ---
-title: "Sprawozdanie1"
+title: "Sprawozdanie z pakietów statystycznych"
 format: typst
 editor: visual
 ---
 
-## Analiza przyczyn opóźnień pociągów PKP Intercity
+# 1. Opis danych
 
-Głównym celem analizy jest identyfikacja kluczowych czynników wpływających na powstawanie i narastanie opóźnień pociągów PKP Intercity oraz określenie, które z nich mają największy wpływ na punktualność przejazdów. Wyniki analizy mają dostarczyć przewoźnikowi wiedzy wspierającej optymalizację rozkładów jazdy, lepsze szacowanie rezerw czasowych na najbardziej obciążonych odcinkach oraz efektywniejsze zarządzanie ryzykiem w sytuacjach utrudnień na sieci kolejowej.
+## 1.1. Cel analizy
 
-Analizę oparto na zbiorze, który posiada informacje o przejazdach pociągów, parametrach infrastruktury oraz warunkach pogodowych w trakcie przejazdów kolejowych. Dane pochodzą z portalu Kaggle (1) i został udostępniony na otwartej licencji CC BY-SA 4.0. Ze względu na złożony charakter badania, zbiór integruje informacje pozyskane z trzech głównych źródeł:
+::: {style="margin-bottom: 25px;"}
+:::
 
-1.  **Rejestry operacyjne i zakłócenia w ruchu pociągów**: Codzienne rozkłady jazdy, rzeczywiste czasy przyjazdów i odjazdów, wartości opóźnień, poziom napełnienia pociągów oraz szczegółowe informacje o zakłóceniach. Dane te są gromadzone za pomocą zautomatyzowanych procesów z publicznych interfejsów informacji pasażerskiej (Portal Pasażera oraz intercity.pl).
-2.  **Stan infrastruktury i mapowanie linii**: Specyfikacje linii kolejowych, tymczasowe ograniczenia prędkości, harmonogramy zamknięć torowych oraz fizyczne parametry infrastruktury torowej, pozyskane z dokumentu „Regulamin Sieci” wydawanego przez PKP Polskie Linie Kolejowe (PKP PLK).
-3.  **Dane meteorologiczne**: Godzinowe pomiary warunków pogodowych, pobierane z interfejsu API Open-Meteo i przypisane przestrzennie do skupisk stacji kolejowych, wyznaczonych na terenie Polski za pomocą algorytmu DBSCAN.
+Głównym celem analizy jest identyfikacja kluczowych czynników wpływających na powstawanie i narastanie opóźnień pociągów PKP Intercity oraz określenie, które z nich mają największy wpływ na punktualność przejazdów. Szczególna uwaga zostanie poświęcona zależnościom pomiędzy wielkością opóźnień a warunkami infrastrukturalnymi, organizacją ruchu kolejowego, warunkami atmosferycznymi oraz charakterystyką poszczególnych odcinków tras.
 
-**########tutaj opis zmiennych, może też dopisać ze dane zbierane od marca napisane**
+W ramach analizy chcemy również sprawdzić, czy opóźnienia mają tendencję do zwiększania się w miarę pokonywania kolejnych odcinków trasy, czy też istnieją czynniki, które sprzyjają ich ograniczaniu. Istotne będzie także określenie, czy występowanie utrudnień infrastrukturalnych, takich jak zamknięcia torowe lub ograniczenia prędkości, wiąże się z większymi opóźnieniami oraz czy warunki pogodowe mogą mieć znaczenie dla punktualności przejazdów.
+
+Wyniki analizy mają dostarczyć przewoźnikowi wiedzy wspierającej optymalizację rozkładów jazdy, lepsze szacowanie rezerw czasowych na najbardziej obciążonych odcinkach oraz efektywniejsze zarządzanie ryzykiem w sytuacjach utrudnień na sieci kolejowej. Uzyskane wnioski mogą być również przydatne z perspektywy pasażerów, ponieważ pozwolą lepiej zrozumieć okoliczności sprzyjające powstawaniu opóźnień i wskazać obszary, w których poprawa organizacji ruchu mogłaby przyczynić się do zwiększenia punktualności połączeń kolejowych.
+
+## 1.2. Źródło pochodzenia danych
+
+::: {style="margin-bottom: 25px;"}
+:::
+
+Analizowany zbiór danych pochodzi z platformy Kaggle (1), gdzie został udostępniony przez użytkownika Marek Kostrz pod nazwą *PKP Intercity Delays Dataset*. Został on opublikowany na licencji Creative Commons Attribution 4.0 International (CC BY 4.0), która pozwala na jego wykorzystywanie i modyfikowanie, pod warunkiem odpowiedniego wskazania autora. Zgodnie z opisem autora zbiór obejmuje informacje dotyczące funkcjonowania pociągów PKP Intercity, występujących zakłóceń w ruchu kolejowym, infrastruktury kolejowej oraz warunków meteorologicznych. Dane zostały zgromadzone i połączone z wykorzystaniem trzech głównych źródeł:
+
+1.  **Dane operacyjne dotyczące przejazdów pociągów i zakłóceń w ruchu kolejowym** – obejmują codzienne rozkłady jazdy, rzeczywiste czasy przyjazdów i odjazdów, wartości opóźnień, poziom napełnienia pociągów oraz informacje o występujących utrudnieniach. Dane te są pozyskiwane automatycznie z publicznie dostępnych interfejsów informacji pasażerskiej, takich jak Portal Pasażera oraz strona internetowa PKP Intercity. Informacje o przyczynach i lokalizacji zakłóceń są rejestrowane przez dyspozytorów.
+
+2.  **Dane dotyczące infrastruktury kolejowej** – obejmują charakterystykę linii kolejowych, tymczasowe ograniczenia prędkości (WOS), harmonogramy zamknięć torowych (SHZT) oraz fizyczne parametry infrastruktury. Informacje te pochodzą z dokumentacji sieciowej publikowanej przez PKP Polskie Linie Kolejowe (PKP PLK), w szczególności z dokumentu „Regulamin Sieci”. Trasy pociągów zostały dodatkowo odwzorowane na rzeczywiste odcinki linii kolejowych.
+
+3.  **Dane meteorologiczne** – obejmują godzinowe pomiary warunków atmosferycznych, takie jak temperatura, opady, prędkość wiatru czy pokrywa śnieżna. Zostały pobrane za pośrednictwem interfejsu API Open-Meteo, a następnie przypisane przestrzennie do skupisk stacji kolejowych na terenie Polski, wyznaczonych z wykorzystaniem algorytmu grupowania DBSCAN.
+
+Połączenie informacji z tych trzech obszarów umożliwia analizowanie opóźnień pociągów w szerszym kontekście, uwzględniającym zarówno przebieg przejazdów, stan infrastruktury kolejowej, jak i warunki atmosferyczne.
+
+## 1.3 Charakterystyka zmiennych
+
+::: {style="margin-bottom: 25px;"}
+:::
+
+### Charakterystyka zmiennych
+
+W analizowanym zbiorze występuje 57 zmiennych opisujących opóźnienia pociągów, przebieg tras, warunki przejazdu, infrastrukturę kolejową oraz warunki atmosferyczne. Poniżej przedstawiono ich znaczenie, jednostki miary i możliwe wartości.
+
+#### 1. Opóźnienia i zakłócenia
+
+- **`delta_delay`** – zmiana opóźnienia pociągu pomiędzy poprzednim a aktualnym postojem; jednostka: minuty; wartości ujemne, zero lub dodatnie.
+- **`difficulty_id`** – kod kategorii utrudnienia na stacji; zmienna jakościowa zakodowana liczbowo; według dokumentacji wartości od 0 do 43, gdzie 0 oznacza brak utrudnienia.
+- **`prev_delay_departure_min`** – opóźnienie odjazdu z poprzedniej stacji; jednostka: minuty; wartości ujemne, zero lub dodatnie.
+- **`is_prev_departure_delay_imputed`** – informacja, czy opóźnienie odjazdu z poprzedniej stacji zostało oszacowane; wartości: 0 – nie, 1 – tak.
+
+#### 2. Identyfikatory i przebieg trasy
+
+- **`run_id`** – identyfikator pojedynczego zaplanowanego przejazdu pociągu; zmienna identyfikacyjna, bez jednostki.
+- **`station_id`** – identyfikator stacji kolejowej; zmienna identyfikacyjna, bez jednostki.
+- **`stop_order`** – kolejny numer postoju na trasie pociągu; wartości całkowite, numeracja rozpoczyna się od 1.
+- **`segment_id`** – identyfikator skierowanego odcinka linii kolejowej pomiędzy kolejnymi stacjami; zmienna identyfikacyjna, bez jednostki.
+- **`service_id`** – identyfikator połączenia kolejowego; zmienna identyfikacyjna, bez jednostki.
+- **`category_code`** – kategoria handlowa pociągu; możliwe wartości: EIP, EIC, IC oraz TLK.
+- **`distance_from_start_km`** – skumulowana odległość od stacji początkowej do aktualnego postoju; jednostka: kilometry; wartości nieujemne.
+- **`is_international`** – informacja, czy połączenie jest międzynarodowe; wartości: 0 – połączenie krajowe, 1 – międzynarodowe.
+
+#### 3. Czas przejazdu i rezerwy rozkładowe
+
+- **`min_technical_time_min`** – minimalny empiryczny czas przejazdu danego odcinka; jednostka: minuty; wartości dodatnie.
+- **`time_reserve_min`** – rezerwa czasowa uwzględniona w rozkładzie jazdy, obliczana jako różnica między zaplanowanym a minimalnym technicznym czasem przejazdu; jednostka: minuty.
+
+#### 4. Zapełnienie pociągów
+
+- **`occupancy_id`** – kod kategorii zapełnienia pociągu; wartości: 4 – poniżej 50%, 5 – od 50% do 80%, 6 – powyżej 80%.
+- **`occupancy_level`** – poziom zapełnienia pociągu; wartości: 1 – poniżej 50%, 2 – od 50% do 80%, 3 – powyżej 80%.
+
+#### 5. Zmienne kalendarzowe i czasowe
+
+- **`day_of_week`** – numer dnia tygodnia; wartości od 0 do 6, gdzie 0 oznacza poniedziałek, a 6 niedzielę.
+- **`day_category`** – rodzaj dnia w kalendarzu; możliwe wartości: „Inny”, „Dzień przed świętem” oraz „Dzień po święcie”.
+- **`arrival_hour_sin`** – sinusowa transformacja godziny przyjazdu; zmienna bez jednostki, wartości od -1 do 1.
+- **`arrival_hour_cos`** – cosinusowa transformacja godziny przyjazdu; zmienna bez jednostki, wartości od -1 do 1.
+- **`departure_hour_sin`** – sinusowa transformacja godziny odjazdu; zmienna bez jednostki, wartości od -1 do 1.
+- **`departure_hour_cos`** – cosinusowa transformacja godziny odjazdu; zmienna bez jednostki, wartości od -1 do 1.
+- **`month_sin`** – sinusowa transformacja miesiąca, uwzględniająca cykliczność roku; zmienna bez jednostki, wartości od -1 do 1.
+- **`month_cos`** – cosinusowa transformacja miesiąca, uwzględniająca cykliczność roku; zmienna bez jednostki, wartości od -1 do 1.
+
+#### 6. Utrudnienia infrastrukturalne
+
+- **`edge_active_difficulty_id`** – kod najpoważniejszego aktywnego utrudnienia na danym odcinku, zgłoszonego przez inne pociągi w ciągu dwóch godzin przed odjazdem; wartości od 0 do 43, gdzie 0 oznacza brak utrudnienia.
+- **`edge_active_difficulty_p90`** – 90. percentyl historycznej oceny powagi aktywnych utrudnień na odcinku; zmienna liczbowa bez jednostki fizycznej.
+- **`is_track_closure`** – informacja o aktywnym zamknięciu torowym lub pracach utrzymaniowych; wartości: 0 – brak, 1 – występuje.
+- **`track_closure_length`** – łączna długość aktywnych zamknięć torowych na odcinku; jednostka: kilometry; wartości nieujemne.
+- **`is_speed_warning`** – informacja o aktywnym tymczasowym ograniczeniu prędkości; wartości: 0 – brak, 1 – występuje.
+- **`speed_warning_length`** – łączna długość odcinka objętego tymczasowymi ograniczeniami prędkości; jednostka: kilometry; wartości nieujemne.
+
+#### 7. Historyczne statystyki opóźnień i postojów
+
+Poniższe zmienne opisują historyczne dane obliczone w ruchomym oknie obejmującym 30 przejazdów. P50 oznacza medianę, P90 – 90. percentyl, a MAD – medianę odchyleń bezwzględnych od mediany. Wszystkie wartości wyrażone są w minutach.
+
+- **`station_scheduled_dwell_time_P50`** – mediana zaplanowanego czasu postoju pociągu na stacji.
+- **`station_scheduled_dwell_time_MAD`** – mediana odchyleń bezwzględnych zaplanowanego czasu postoju na stacji.
+- **`station_scheduled_dwell_time_P90`** – 90. percentyl zaplanowanego czasu postoju na stacji.
+- **`station_delta_stop_min_P50`** – mediana historycznej zmiany opóźnienia podczas postoju na stacji.
+- **`station_delta_stop_min_MAD`** – mediana odchyleń bezwzględnych historycznej zmiany opóźnienia podczas postoju.
+- **`station_delta_stop_min_P90`** – 90. percentyl historycznej zmiany opóźnienia podczas postoju.
+- **`edge_delta_edge_min_P50`** – mediana historycznej zmiany opóźnienia podczas przejazdu danym odcinkiem.
+- **`edge_delta_edge_min_MAD`** – mediana odchyleń bezwzględnych historycznej zmiany opóźnienia podczas przejazdu odcinkiem.
+- **`edge_delta_edge_min_P90`** – 90. percentyl historycznej zmiany opóźnienia podczas przejazdu odcinkiem.
+- **`edge_delta_delay_P50`** – mediana historycznej całkowitej zmiany opóźnienia na danym odcinku.
+- **`edge_delta_delay_P90`** – 90. percentyl historycznej całkowitej zmiany opóźnienia na danym odcinku.
+- **`edge_delta_delay_MAD`** – mediana odchyleń bezwzględnych historycznej całkowitej zmiany opóźnienia na danym odcinku.
+
+#### 8. Warunki atmosferyczne
+
+- **`temperature_2m`** – temperatura powietrza mierzona na wysokości 2 metrów; jednostka: stopnie Celsjusza (°C).
+- **`snowfall`** – godzinowa ilość opadów śniegu; jednostka: centymetry (cm); wartości nieujemne.
+- **`snow_depth`** – głębokość pokrywy śnieżnej; jednostka: metry (m); wartości nieujemne.
+- **`is_freezing_threshold`** – informacja o temperaturze nieprzekraczającej -2,75°C; wartości: 0 – warunek niespełniony, 1 – warunek spełniony.
+- **`is_heavy_precipitation`** – informacja o opadach godzinowych przekraczających 0,25 mm/h; wartości: 0 – warunek niespełniony, 1 – warunek spełniony.
+- **`is_frost_and_precip`** – informacja o jednoczesnym występowaniu temperatury poniżej 0°C i opadów przekraczających 0,25 mm/h; wartości: 0 – warunek niespełniony, 1 – warunek spełniony.
+- **`is_rain_with_snowcover`** – informacja o deszczu przekraczającym 0,35 mm/h przy pokrywie śnieżnej większej niż 0,075 m; wartości: 0 – warunek niespełniony, 1 – warunek spełniony.
+
+#### 9. Charakterystyka stacji i infrastruktury
+
+- **`passenger_volume_rank`** – kategoria stacji określona na podstawie rocznej liczby obsłużonych pasażerów; zmienna liczbowa bez jednostki fizycznej.
+- **`num_platforms`** – liczba peronów na stacji; jednostka: sztuki; wartości całkowite nieujemne.
+- **`num_platform_tracks`** – liczba torów peronowych na stacji; jednostka: sztuki; wartości całkowite nieujemne.
+- **`intersecting_lines_count`** – liczba linii kolejowych zbiegających się na stacji; jednostka: sztuki; wartości całkowite nieujemne.
+- **`is_node`** – informacja, czy stacja jest węzłem kolejowym spełniającym kryteria określone w dokumentacji; wartości: 0 – nie, 1 – tak.
+- **`is_passing_loop`** – informacja, czy stacja pełni funkcję mijanki na linii jednotorowej; wartości: 0 – nie, 1 – tak.
+- **`node_historical_hazard_intensity`** – historyczny wskaźnik intensywności występowania utrudnień w obrębie węzła stacyjnego; zmienna liczbowa bez jednostki fizycznej.
+- **`edge_historical_hazard_intensity`** – historyczny wskaźnik intensywności występowania utrudnień na danym odcinku linii kolejowej; zmienna liczbowa bez jednostki fizycznej.
+
+## 1.4. Pytania badawcze
+
+::: {style="margin-bottom: 25px;"}
+:::
 
 Aby dobrze przeprowadzić analizę i zrealizować jej cel, postawiono następujące pytania badawcze:
 
@@ -29,6 +145,7 @@ Aby dobrze przeprowadzić analizę i zrealizować jej cel, postawiono następuj�
 ## Analiza geograficzna
 
 ### Ranking stacji o największych opóźnieniach
+
 W celu zidentyfikowania głównych „wąskich gardeł” na sieci kolejowej poukładano dane według stacji. Uwzględniono stacje obsługujące co najmniej 15 kursów w badanej próbie, aby wyeliminować wpływ pojedynczych zdarzeń losowych na małych przystankach.
 
 ```{r}
@@ -37,6 +154,7 @@ W celu zidentyfikowania głównych „wąskich gardeł” na sieci kolejowej pou
 #| warning: false
 
 library(knitr)
+library(tidyverse)
 
 tabel_wybrane <- read_csv("dane/pkp_intercity_delays_dataset/processed_tabular/train_delays_tabular_sample.csv") |>
   select( station_id, delta_delay, prev_delay_departure_min, category_code, is_node )
