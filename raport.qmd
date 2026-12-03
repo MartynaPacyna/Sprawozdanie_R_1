@@ -212,14 +212,52 @@ glimpse(dane_wspolne)
 
 ## Wpływ infrastruktury
 
+Na analizowanych odcinkach sieci kolejowej występowały utrudnienia infrastrukturalne w postaci tymczasowych zamknięć torowych oraz punktowych lub odcinkowych ograniczeń prędkości. Celem tej części badania jest sprawdzenie, czy długość odcinka objętego pracami lub ograniczeniem wpływa na przyrost opóźnienia pociągu na danym fragmencie trasy.
+
 ```{r}
-tabelka_1 <- dane_wspolne |>
-  group_by(czy_zamkniecie_toru, dlugosc_zamkniecia_km, ograniczenie_predkosci, dlugosc_ograniczenia_km) |>
+dane_wplyw <- dane_wspolne |>
+  filter(czy_zamkniecie_toru, dlugosc_zamkniecia_km > 0)
 
-gg.plot() + 
-  
-
+ggplot(
+  data = dane_wplyw,
+  mapping = aes(x = dlugosc_zamkniecia_km, y = delta_opoznienia_min) 
+) + 
+  geom_point(alpha = 0.35, color = "#51127c", size = 2) +
+  geom_smooth(method = "lm", color = "#fc8961", se=FALSE) +
+  coord_cartesian(ylim = c(-5, 15)) +
+  theme_minimal(base_size = 11) +
+  labs(
+    title = "Długość zamknięcia toru a przyrost opóźnienia",
+    x = "Długość zamknięcia toru [km]",
+    y = "Przyrost opóźnienia na odcinku [min]"
+  )
 ```
+
+Na pierwszym wykresie przedstawiono zależność między długością zamknięcia toru a przyrostem opóźnienia na odcinku. Linia regresji liniowej przebiega niemal płasko na poziomie 0 minut, co oznacza brak liniowej zależności między tymi zmiennymi. W praktyce oznacza to, że planowane zamknięcia torowe są z góry uwzględniane w konstrukcji rozkładu jazdy (poprzez wydłużenie rozkładowego czasu przejazdu), a pojedyncze skrajne opóźnienia wynikają z nagłych zdarzeń punktowych, a nie z samej długości remontowanego odcinka.
+
+```{r}
+dane_ograniczenie <- dane_wspolne |>
+  filter(ograniczenie_predkosci, dlugosc_ograniczenia_km > 0)
+
+ggplot(
+  data = dane_ograniczenie,
+  mapping = aes(x = dlugosc_ograniczenia_km, y = delta_opoznienia_min) 
+) + 
+  geom_point(alpha = 0.35, color = "#51127c", size = 2) +
+  geom_smooth(method = "lm", color = "#fc8961", se=FALSE) +
+  coord_cartesian(ylim = c(-5, 15)) +
+  theme_minimal(base_size = 11) +
+  labs(
+    title = "Długość ograniczenia prędkości a przyrost opóźnienia",
+    x = "Długość ograniczenia prędkości toru [km]",
+    y = "Przyrost opóźnienia na odcinku [min]"
+  )
+```
+
+Z kolei w przypadku odcinków objętych ograniczeniem prędkości (drugi wykres) linia trendu wykazuje delikatne nachylenie dodatnie — wraz ze wzrostem długości odcinka z ograniczeniem nieznacznie rośnie średni przyrost opóźnienia. Sugeruje to, że doraźne ograniczenia prędkości (np. wprowadzane z powodu stanu technicznego nawierzchni) nie zawsze mają pełne pokrycie w rezerwach czasowych rozkładu jazdy.
+
+Przeprowadzona analiza wskazuje, że sama długość odcinka objętego pracami torowymi nie przekłada się bezpośrednio na wzrost opóźnień pociągów. Kluczowym czynnikiem okazuje się przewidywalność utrudnień. Planowane zamknięcia torowe są skutecznie wyrównywane przez rezerwy czasowe wbudowane w rozkład jazdy, podczas gdy jedynie nieprzewidziane lub doraźne ograniczenia prędkości generują niewielki dodatkowy przyrost opóźnień. Oznacza to, że głównych przyczyn poważnych zakłóceń w ruchu kolejowym należy szukać poza samą skalą zaplanowanych prac infrastrukturalnych, np. w czynnikach atmosferycznych lub nagłych zdarzeniach losowych.
+
 ## Analiza geograficzna
 
 ```{r}
@@ -341,7 +379,7 @@ ggplot() +
 
 Na powyższej mapie przedstawiono wszystkie stacje kolejowe ujęte w badaniu, z wyróżnieniem największych aglomeracji. Wielkość każdego punktu odpowiada liczbie obsłużonych kursów (im większy okrąg, tym większe natężenie ruchu), natomiast kolor odzwierciedla średnie opóźnienie pociągów na danej stacji.
 
-Z wykresu wynika, że w większych ośrodkach kolejowych przeciętne opóźnienia są wyższe i bardziej skupione niż na przypadkowych, mniejszych przystankach. Widać również wyraźne zróżnicowanie regionalne — największe natężenie ruchu koncentruje się w centrum kraju, natomiast wyższe średnie opóźnienia częściej pojawiają się w południowej i południowo-zachodniej Polsce. Nasuwa to pytanie, czy za takie rozbieżności odpowiadają parametry infrastruktury oraz prowadzone prace na liniach, co zostanie dokładniej sprawdzone w ramach pytania badawczego nr 1. Na mapie widoczne są także pojedyncze wartości odstające — przykładowo na samym południu kraju znajduje się stacja o bardzo wysokim średnim opóźnieniu, położona poza głównymi trasami kolejowymi (prawdopodobnie w rejonie górskim lub na końcu lokalnej trasy, gdzie pojedyncze zdarzenie mocno zawyża średnią).
+Z wykresu wynika, że w większych ośrodkach kolejowych przeciętne opóźnienia są wyższe i bardziej skupione niż na przypadkowych, mniejszych przystankach. Widać również wyraźne zróżnicowanie regionalne — największe natężenie ruchu koncentruje się w centrum kraju, natomiast wyższe średnie opóźnienia częściej pojawiają się w południowej i południowo-zachodniej Polsce. Nasuwa to pytanie, czy za takie rozbieżności odpowiadają parametry infrastruktury oraz prowadzone prace na liniach, co zostanie dokładniej sprawdzone w ramach pytania badawczego nr 1. Na mapie widoczne są także pojedyncze wartości odstające - przykładowo na samym południu kraju znajduje się stacja o bardzo wysokim średnim opóźnieniu, położona poza głównymi trasami kolejowymi (prawdopodobnie w rejonie górskim lub na końcu lokalnej trasy, gdzie pojedyncze zdarzenie mocno zawyża średnią).
 
 ```{r}
 #| label: wykres-aglomeracje
@@ -385,14 +423,16 @@ statystyki_stacji |>
 
 Powyższy wykres pudełkowy pozwala bezpośrednio porównać rozkład opóźnień w zależności od wielkości stacji (mierzonej liczbą obsługiwanych przejazdów). Pozioma kreska wewnątrz każdego pudełka oznacza medianę (wartość środkową), wysokość samego pudełka pokazuje przedział, w którym mieści się połowa najbardziej typowych wyników, a pojedyncze kropki nad wąsami to skrajne przypadki odstające. Z przedstawionych danych można wyciągnąć kilka ciekawych wniosków dotyczących wpływu natężenia ruchu na punktualność pociągów.
 
-Typowe średnie opóźnienie w dużych aglomeracjach (\>40 kursów) wynosi około 5 minut i jest najwyższe spośród wszystkich analizowanych grup. Jednocześnie pudełko dla tej kategorii jest bardzo wąskie, co oznacza, że opóźnienia są tam powtarzalne, stabilne i przewidywalne, a skrajne odchylenia zdarzają się rzadko.
+Typowe średnie opóźnienie w dużych aglomeracjach (>40 kursów) wynosi około 5 minut i jest najwyższe spośród wszystkich analizowanych grup. Jednocześnie pudełko dla tej kategorii jest bardzo wąskie, co oznacza, że opóźnienia są tam powtarzalne, stabilne i przewidywalne, a skrajne odchylenia zdarzają się rzadko.
 
 Dla średnich ośrodków (15-39 kursów) mediana jest nieco niższa niż w dużych aglomeracjach, jednak samo pudełko oraz wąsy są wyraźnie dłuższe. W tej grupie mieszczą się zarówno stacje bardzo punktualne, jak i takie, gdzie średnie opóźnienia sięgają blisko 10 minut. Nie występują tu żadne wartości odstające, ponieważ wyniki w tym zbiorze są równomiernie zróżnicowane.
 
-Połowa małych przystanków (\<15 kursów) notuje średnie opóźnienia najniższe ze wszystkich omawianych grup. Mimo to nad górnym wąsem pojawia się najwięcej punktów odstających (powyżej 10 minut), co pokazuje, że przy małej liczbie kursów nawet jedno poważne zakłócenie na trasie potrafi drastycznie zawyżyć średni wynik stacji.
+Połowa małych przystanków ( <15 kursów) notuje średnie opóźnienia najniższe ze wszystkich omawianych grup. Mimo to nad górnym wąsem pojawia się najwięcej punktów odstających (powyżej 10 minut), co pokazuje, że przy małej liczbie kursów nawet jedno poważne zakłócenie na trasie potrafi drastycznie zawyżyć średni wynik stacji.
 
 Podsumowując, duże aglomeracje generują nieco wyższy, ale bardzo stabilny i przewidywalny poziom opóźnień (około 5 minut), natomiast największą niestabilność oraz skrajne odchylenia od rozkładu jazdy obserwuje się na stacjach średnich i małych.
 
 ## Bibliografia
 
-\(1\) <https://www.kaggle.com/datasets/marekk13/pkp-intercity-delays-dataset>
+(1) <https://www.kaggle.com/datasets/marekk13/pkp-intercity-delays-dataset> 
+(2) <https://r-graph-gallery.com> 
+(3) <https://r4ds.hadley.nz>
