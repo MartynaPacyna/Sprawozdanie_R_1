@@ -2,6 +2,10 @@
 title: "Sprawozdanie z pakietów statystycznych"
 format: typst
 editor: visual
+execute:
+  echo: false
+  warning: false
+  message: false
 ---
 
 # 1. Opis danych
@@ -218,6 +222,7 @@ W celu zidentyfikowania głównych „wąskich gardeł” na sieci kolejowej pou
 #| warning: false
 
 library(knitr)
+library(tinytable)
 
 statystyki_stacji <- dane_wspolne |>
   group_by(stacja, szerokosc_geo, dlugosc_geo, czy_wezel) |>
@@ -229,21 +234,28 @@ statystyki_stacji <- dane_wspolne |>
     odsetek_opoznionych_5min = mean(opoznienie_min > 5, na.rm = TRUE) * 100,
     .groups = "drop"
   ) |>
+  filter(liczba_kursow>=10) |>
   arrange(-srednie_opoznienie)
 
-statystyki_stacji |>
-  filter(liczba_kursow >= 15) |>
-  slice_head(n = 15) |>
-  select(
-    Stacja = stacja,
-    `Węzeł` = czy_wezel,
-    `Liczba kursów` = liczba_kursow,
-    `Śr. opóźnienie [min]` = srednie_opoznienie,
-    `Mediana [min]` = mediana_opoznienia,
-    `Śr. przyrost [min]` = srednia_zmiana,
-    `Odsetek > 5 min [%]` = odsetek_opoznionych_5min
-  ) |>
-  kable(caption = "15 stacji o najwyższym średnim opóźnieniu (min. 15 kursów)", digits = 2)
+#statystyki_stacji |>
+#  filter(liczba_kursow >= 10) |>
+#  slice_head(n = 10) |>
+#  mutate(czy_wezel = ifelse(czy_wezel, "Tak", "Nie")) |>
+#  select(
+#    Stacja = stacja,
+#    `Węzeł` = czy_wezel,
+#    `Kursy` = liczba_kursow,
+#    `Śr. opóźn. [min]` = srednie_opoznienie,
+#    `Mediana [min]` = mediana_opoznienia,
+#    `Przyrost [min]` = srednia_zmiana,
+#    `> 5 min [%]` = odsetek_opoznionych_5min
+#  ) |>
+# tt(
+#    caption = "10 stacji o najwyższym średnim opóźnieniu (min. 15 kursów)",
+#    digits = 1
+#  ) |>
+#  style_tt(i = 0, bold = TRUE) |>
+#  style_tt(i = seq(1, 15, by = 2), background = "#F6F6F9")
 ```
 
 ```{r}
@@ -318,6 +330,46 @@ ggplot() +
   labs(
     title = "Przestrzenny rozkład opóźnień pociągów PKP Intercity",
     subtitle = "Wielkość bąbla oznacza natężenie ruchu, a intensywność koloru średnie opóźnienie"
+  )
+```
+
+```{r}
+#| label: wykres-aglomeracje
+#| fig-width: 7.5
+#| fig-height: 4.5
+#| message: false
+#| warning: false
+
+statystyki_stacji |>
+  mutate(
+    typ_osrodka = case_when(
+      liczba_kursow >= 40 ~ "Duże węzły\n(≥ 40 kursów)",
+      liczba_kursow >= 15 ~ "Średnie ośrodki\n(15–39 kursów)",
+      TRUE ~ "Małe stacje\n(< 15 kursów)"
+    ),
+    typ_osrodka = factor(
+      typ_osrodka,
+      levels = c("Duże węzły\n(≥ 40 kursów)", "Średnie ośrodki\n(15–39 kursów)", "Małe stacje\n(< 15 kursów)")
+    )
+  ) |>
+  ggplot(aes(x = typ_osrodka, y = srednie_opoznienie, fill = typ_osrodka)) +
+  stat_boxplot(geom = "errorbar", width = 0.2, color = "grey20") +
+  geom_boxplot(alpha = 0.85, width = 0.45, color = "grey20", outlier.shape = 16, outlier.alpha = 0.4) +
+  scale_fill_manual(values = c("#51127c", "#b73779", "#fc8961")) +
+  coord_cartesian(ylim = c(0, 15)) +
+  theme_minimal(base_size = 11) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    plot.title = element_text(face = "bold", size = 12),
+    plot.subtitle = element_text(size = 9.5, color = "grey40")
+  ) +
+  labs(
+    title = "Średnie opóźnienie pociągów w zależności od wielkości ośrodka",
+    subtitle = "Porównanie mediany oraz rozkładu opóźnień między dużymi węzłami a mniejszymi stacjami",
+    x = NULL,
+    y = "Średnie opóźnienie na stacji [min]"
   )
 ```
 
