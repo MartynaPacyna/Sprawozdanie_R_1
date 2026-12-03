@@ -13,11 +13,9 @@ execute:
 
 ## 1.1. Cel analizy
 
-Głównym celem analizy jest identyfikacja kluczowych czynników wpływających na powstawanie i narastanie opóźnień pociągów PKP Intercity oraz określenie, które z nich mają największy wpływ na punktualność przejazdów. Szczególna uwaga zostanie poświęcona zależnościom pomiędzy wielkością opóźnień a warunkami infrastrukturalnymi, organizacją ruchu kolejowego, warunkami atmosferycznymi oraz charakterystyką poszczególnych odcinków tras.
+Celem analizy jest zbadanie punktualności pociągów PKP Intercity oraz identyfikacja czynników, które mogą wiązać się z powstawaniem i narastaniem opóźnień podczas przejazdu. Szczególną uwagę poświęcono zmianom wielkości opóźnienia na kolejnych odcinkach trasy, różnicom pomiędzy kategoriami pociągów, warunkom atmosferycznym oraz charakterystyce infrastruktury kolejowej.
 
-W ramach analizy chcemy również sprawdzić, czy opóźnienia mają tendencję do zwiększania się w miarę pokonywania kolejnych odcinków trasy, czy też istnieją czynniki, które sprzyjają ich ograniczaniu. Istotne będzie także określenie, czy występowanie utrudnień infrastrukturalnych, takich jak zamknięcia torowe lub ograniczenia prędkości, wiąże się z większymi opóźnieniami oraz czy warunki pogodowe mogą mieć znaczenie dla punktualności przejazdów.
-
-Wyniki analizy mają dostarczyć przewoźnikowi wiedzy wspierającej optymalizację rozkładów jazdy, lepsze szacowanie rezerw czasowych na najbardziej obciążonych odcinkach oraz efektywniejsze zarządzanie ryzykiem w sytuacjach utrudnień na sieci kolejowej. Uzyskane wnioski mogą być również przydatne z perspektywy pasażerów, ponieważ pozwolą lepiej zrozumieć okoliczności sprzyjające powstawaniu opóźnień i wskazać obszary, w których poprawa organizacji ruchu mogłaby przyczynić się do zwiększenia punktualności połączeń kolejowych.
+Analiza ma odpowiedzieć na pytanie, czy opóźnienia wynikają przede wszystkim z warunków zewnętrznych i infrastrukturalnych, czy też ich przebieg zależy od charakterystyki realizowanego połączenia. Wyniki mogą być interesujące zarówno dla osób zajmujących się organizacją transportu kolejowego, jak i dla pasażerów chcących lepiej zrozumieć przyczyny opóźnień.
 
 ## 1.2. Źródło pochodzenia danych
 
@@ -33,19 +31,23 @@ Połączenie informacji z tych trzech obszarów umożliwia analizowanie opóźni
 
 ## 1.3 Charakterystyka zmiennych
 
-W analizowanym zbiorze występuje 57 zmiennych opisujących opóźnienia pociągów, przebieg tras, warunki przejazdu, infrastrukturę kolejową oraz warunki atmosferyczne. Poniżej przedstawiono ich znaczenie, jednostki miary i możliwe wartości.
+Pierwotny zbiór danych obejmuje 57 zmiennych opisujących ruch kolejowy, infrastrukturę oraz pogodę. Ze względu na wysoką szczegółowość surowego pliku i powtarzalność części informacji technicznych, na etapie czyszczenia danych wyselekcjonowano 17 najważniejszych zmiennych, a następnie wzbogacono je o dodatkowe wskaźniki pochodne, uzyskując ostatecznie 19 zmiennych poddanych właściwej analizie.
+
+Zastosowany zestaw zmiennych obejmuje zarówno cechy ilościowe (wyrażone w minutach, kilometrach, stopniach Celsjusza oraz procentach), jak i cechy jakościowe (kategorie pociągów oraz zmienne binarne informujące o wystąpieniu danego zjawiska). Główne analizowane miary to przyrost opóźnienia na odcinku, długość zamknięć torowych i ograniczeń prędkości, temperatura powietrza oraz występowanie silnych opadów atmosferycznych.
 
 ## 1.4. Pytania badawcze
 
 Aby dobrze przeprowadzić analizę i zrealizować jej cel, postawiono następujące pytania badawcze:
 
-1.  **Wpływ infrastruktury i utrudnień na trasie:** Jak parametry infrastruktury oraz prowadzone prace na sieci (zamknięcia torowe, tymczasowe ograniczenia prędkości) wpływają na wielkość opóźnień pociągów? Które stacje i odcinki generują największe problemy z punktualnością i z czego to wynika?
+1.  **Dynamika opóźnień:** Czy opóźnienia pociągów mają tendencję do narastania podczas przejazdu, czy pociągi są w stanie nadrabiać stracony czas?
 
-2.  **Rola czynników atmosferycznych:** W jakim stopniu niekorzystne warunki pogodowe - w szczególności intensywne opady deszczu - przekładają się na częstotliwość oraz długość opóźnień?
+2.  **Kategoria pociągu:** Czy zmiana opóźnienia na kolejnych odcinkach różni się w zależności od kategorii pociągu?
 
-3.  **Kategoria pociągu i jego zapełnienie:** Czy pociągi wyższych kategorii (np. EIP, EIC) skuteczniej nadrabiają stracony czas na trasie niż pociągi kategorii IC i TLK, oraz czy wysoki poziom napełnienia pociągu wydłuża czas postoju na stacjach i zwiększa ryzyko opóźnienia?
+3.  **Warunki atmosferyczne:** Czy temperatura powietrza wykazuje zauważalny związek z wielkością opóźnień?
 
-4.  **Analiza geograficzna:** Które stacje kolejowe w Polsce charakteryzują się największą częstotliwością oraz najwyższą medianą opóźnień pociągów PKP Intercity, i czy duże aglomeracje generują wyraźnie większe zakłócenia ruchu niż mniejsze ośrodki?
+4.  **Infrastruktura:** Czy długość odcinków objętych zamknięciami torowymi lub ograniczeniami prędkości wiąże się ze zmianą opóźnienia?
+
+5.  **Rozmieszczenie przestrzenne:** Czy stacje o większym natężeniu ruchu charakteryzują się innym poziomem opóźnień niż mniejsze stacje?
 
 ```{r}
 #| label: wczytanie-danych
@@ -194,10 +196,7 @@ tt(
   style_tt(align = "lrr")
 ```
 
-Zestawienie w tabeli ujawnia wyraźną asymetrię rozkładu opóźnień oraz dużą zmienność sytuacji na pojedynczych odcinkach:
-
-- **Średnia mocno zawyża obraz opóźnień:** Co najmniej 25% odjazdów odbywa się całkowicie punktualnie (minimum oraz Q1 wynoszą **`r round(min(dane_wspolne$opoznienie_min), 2)` min**), połowa mieści się w jednej minucie (mediana **`r round(median(dane_wspolne$opoznienie_min), 2)` min**), a 75% nie przekracza **`r round(quantile(dane_wspolne$opoznienie_min, 0.75), 2)` min** (Q3). Tymczasem średnia wynosi aż **`r round(mean(dane_wspolne$opoznienie_min), 2)` min** przy odchyleniu standardowym **`r round(sd(dane_wspolne$opoznienie_min), 2)` min** — jest to efekt pojedynczych, ekstremalnych zakłóceń sięgających **`r round(max(dane_wspolne$opoznienie_min), 2)` min**. Dla przewoźnika oznacza to, że ocena punktualności wyłącznie na podstawie średniej byłaby myląca.
-- **Na większości odcinków czas jest stabilny, ale zdarzają się gwałtowne skoki:** Dla zmiany opóźnienia aż trzy miary położenia — Q1, mediana i Q3 — wynoszą **`r round(median(dane_wspolne$delta_opoznienia_min), 2)` min**, przy minimalnie dodatniej średniej (**`r round(mean(dane_wspolne$delta_opoznienia_min), 2)` min**). Za tą pozorną stabilnością kryje się jednak spore rozproszenie (odchylenie standardowe **`r round(sd(dane_wspolne$delta_opoznienia_min), 2)` min**): przy dobrych rezerwach rozkładowych pociąg potrafi nadrobić nawet **`r abs(round(min(dane_wspolne$delta_opoznienia_min), 2))` min** (minimum **`r round(min(dane_wspolne$delta_opoznienia_min), 2)` min**), podczas gdy nagłe utrudnienie potrafi dołożyć aż **`r round(max(dane_wspolne$delta_opoznienia_min), 2)` min** na jednym międzyodcinku.
+Przeprowadzona analiza wskazuje, że kategoria pociągu ma wyraźny wpływ zarówno na częstość powstawania opóźnień, jak i na skalę ich narastania na poszczególnych odcinkach trasy. Najbardziej podatne na zakłócenia okazały się szybkie pociągi ekspresowe EIC, dla których średni przyrost opóźnienia wyniósł 1,25 min, a opóźnienie wzrosło na 19,6% badanych przejazdów — co można wiązać z napiętym rozkładem jazdy i niewielką rezerwą czasową przy dużych prędkościach przelotowych. Z kolei dominująca w całym zbiorze kategoria IC (4 289 przejazdów) oraz składy **EIP** (352 przejazdy) wykazują znacznie wyższą stabilność ruchu, osiągając średni przyrost odpowiednio **0,10 min** oraz **0,32 min** (przy ok. 16–17% odcinków z przyrostem opóźnienia). Najniższy odsetek opóźnień (**2,4%**) oraz ujemny średni przyrost (**-0,05 min**, oznaczający średnio minimalne nadrabianie czasu) odnotowano w kategorii **TLK**, jednak niewielka reprezentacja tych pociągów w próbie (42 przejazdy) nakazuje ostrożność przy uogólnianiu tego wyniku.
 
 ```{r}
 #| label: obliczenia-korelacje-dynamika
@@ -402,7 +401,7 @@ W badanej próbie łagodne warunki termiczne nie stanowią czynnika generująceg
 
 ## Podział na rodzaje pociągów
 
-Czy rodzaj pociągu ma znaczenie w opóźnieniach? Sprawdzmy to na podstawie czegostam. Między Polskimi stacjami podrożują 4 rodzaje pociągów:
+Czy rodzaj pociągu ma znaczenie dla powstawania opóźnień? Sprawdźmy to, porównując średni przyrost opóźnienia na odcinku oraz odsetek kursów notujących wzrost opóźnienia w podziale na poszczególne kategorie składów. Między polskimi stacjami podróżują 4 rodzaje pociągów:
 
 - EIP (Express InterCity Premium) – składy Pendolino; najwyższy standard i prędkość do ok. 200 km/h, obowiązkowa rezerwacja miejsca,
 
@@ -412,13 +411,20 @@ Czy rodzaj pociągu ma znaczenie w opóźnieniach? Sprawdzmy to na podstawie cze
 
 - TLK (Twoje Linie Kolejowe) – kategoria ekonomiczna z rozbudowaną siatką połączeń i większą liczbą postojów.
 
+Poniższa tabela przedstawia zestawienie kluczowych miar punktualności w podziale na kategorie pociągów, posortowane malejąco według średniego przyrostu opóźnienia:
+
+- **Kategoria pociągu** – oznaczenie rodzaju połączenia (EIC, EIP, IC, TLK).
+- **Liczba przejazdów** – łączna liczba analizowanych przejazdów dla danej kategorii w badanej próbie.
+- **Średnie opóźnienie \[min\]** – średni przyrost opóźnienia na pojedynczym odcinku, czyli różnica między opóźnieniem na wyjeździe a opóźnieniem na wjeździe (wartość ujemna oznacza średnie nadrabianie czasu).
+- **Odsetek opóźnień \[%\]** – procent przejazdów w danej kategorii, na których odnotowano przyrost opóźnienia.
+
 ```{r}
 dane_rodzaje_pociagow <- dane_wspolne |>
   group_by(kategoria) |>
   summarise(
     liczba_odcinkow = n(),
-    sredni_przyrost = mean(delta_opoznienia_min),
-    odsetek_opoznien = mean(delta_opoznienia_min > 0) * 100
+    sredni_przyrost = round(mean(delta_opoznienia_min), 2),
+    odsetek_opoznien = round(mean(delta_opoznienia_min > 0) * 100, 1)
   ) |>
   arrange(desc(sredni_przyrost))
 
@@ -428,6 +434,8 @@ knitr::kable(
   align = "lrrr"
 )
 ```
+
+Przeprowadzona analiza wskazuje, że kategoria pociągu ma wyraźny wpływ zarówno na częstość powstawania opóźnień, jak i na skalę ich narastania na poszczególnych odcinkach trasy. Najbardziej podatne na zakłócenia okazały się szybkie pociągi ekspresowe EIC, dla których średni przyrost opóźnienia wyniósł 1,25 min, a opóźnienie wzrosło na 19,6% badanych przejazdów — co można wiązać z napiętym rozkładem jazdy i niewielką rezerwą czasową przy dużych prędkościach przelotowych. Z kolei dominująca w całym zbiorze kategoria IC (4 289 przejazdów) oraz składy EIP (352 przejazdy) wykazują znacznie wyższą stabilność ruchu, osiągając średni przyrost odpowiednio 0,10 min oraz 0,32 min (przy ok. 16–17% odcinków z przyrostem opóźnienia). Najniższy odsetek opóźnień (2,4%) oraz ujemny średni przyrost (-0,05 min, oznaczający średnio minimalne nadrabianie czasu) odnotowano w kategorii TLK, jednak niewielka reprezentacja tych pociągów w próbie (42 przejazdy) nakazuje ostrożność przy uogólnianiu tego wyniku.
 
 ## Wpływ infrastruktury
 
