@@ -1,5 +1,6 @@
 ---
 title: "Sprawozdanie z pakietów statystycznych"
+lang: pl
 format: typst
 editor: visual
 ---
@@ -129,7 +130,8 @@ Aby dobrze przeprowadzić analizę i zrealizować jej cel, postawiono następuj�
 3.  **Kategoria pociągu i jego zapełnienie:** Czy pociągi wyższych kategorii (np. EIP, EIC) skuteczniej nadrabiają stracony czas na trasie niż pociągi kategorii IC i TLK, oraz czy wysoki poziom napełnienia pociągu wydłuża czas postoju na stacjach i zwiększa ryzyko opóźnienia?
 
 4.  **Analiza geograficzna:** Które stacje kolejowe w Polsce charakteryzują się największą częstotliwością oraz najwyższą medianą opóźnień pociągów PKP Intercity, i czy duże aglomeracje generują wyraźnie większe zakłócenia ruchu niż mniejsze ośrodki?
-```{r} 
+
+```{r}
 #| label: wczytanie-danych
 #| message: false
 #| warning: false
@@ -204,6 +206,277 @@ dane_wspolne <- dane_raw |>
 
 glimpse(dane_wspolne)
 ```
+
+# 3. Analiza zmiennych
+
+\vspace{0.3cm}
+
+## 3.1. Analiza zmiennych ciągłych
+
+Jednym z istotnych problemów związanych z punktualnością transportu kolejowego jest możliwość narastania opóźnień w trakcie realizacji połączenia. Pociągi, które rozpoczynają przejazd z opóźnieniem, mogą napotykać kolejne utrudnienia, przez co czas oczekiwania na przyjazd do następnych stacji ulega wydłużeniu. Z drugiej strony, odpowiednie rezerwy czasowe w rozkładzie jazdy mogą umożliwiać częściowe lub całkowite nadrobienie straconego czasu.
+
+W tej części analizy sprawdzono zależność pomiędzy opóźnieniem pociągu odnotowanym na poprzednim postoju a zmianą opóźnienia na kolejnym odcinku trasy. Celem jest ustalenie, czy większe wcześniejsze opóźnienie wiąże się z jego dalszym narastaniem, czy też pociągi mają tendencję do nadrabiania straconego czasu.
+
+### 3.1.1. Rozkład opóźnień i mechanizm ich zmiany na trasie
+
+Analizę przeprowadzono na oczyszczonym zbiorze `dane_wspolne` ($N =$ `r nrow(dane_wspolne)` obserwacji) w oparciu o dwie zmienne ciągłe wyrażone w minutach:
+
+- **`opoznienie_min`** – wielkość opóźnienia odjazdu z poprzedniej stacji (przyjmuje wartości nieujemne, ponieważ pociąg nie może odjechać przed czasem rozkładowym),
+- **`delta_opoznienia_min`** – zmiana opóźnienia na kolejnym odcinku trasy (wartości ujemne oznaczają nadrobienie części straconego czasu, zero oznacza utrzymanie dotychczasowego opóźnienia, a wartości dodatnie – jego dalszy wzrost).
+
+W pierwszym kroku wyznaczono podstawowe miary położenia i rozproszenia dla obu zmiennych, aby ocenić ich typowy poziom oraz stopień zróżnicowania.
+
+```{r}
+#| label: tabela-statystyki-ciagle
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tinytable)
+
+statystyki_ciagle <- tibble(
+  `Miara` = c(
+    "Średnia",
+    "Odch. standardowe",
+    "Minimum",
+    "Kwartyl dolny (Q1)",
+    "Mediana",
+    "Kwartyl górny (Q3)",
+    "Maksimum"
+  ),
+  `Opóźnienie na poprzedniej stacji [min]` = c(
+    mean(dane_wspolne$opoznienie_min),
+    sd(dane_wspolne$opoznienie_min),
+    min(dane_wspolne$opoznienie_min),
+    quantile(dane_wspolne$opoznienie_min, 0.25),
+    median(dane_wspolne$opoznienie_min),
+    quantile(dane_wspolne$opoznienie_min, 0.75),
+    max(dane_wspolne$opoznienie_min)
+  ),
+  `Zmiana opóźnienia [min]` = c(
+    mean(dane_wspolne$delta_opoznienia_min),
+    sd(dane_wspolne$delta_opoznienia_min),
+    min(dane_wspolne$delta_opoznienia_min),
+    quantile(dane_wspolne$delta_opoznienia_min, 0.25),
+    median(dane_wspolne$delta_opoznienia_min),
+    quantile(dane_wspolne$delta_opoznienia_min, 0.75),
+    max(dane_wspolne$delta_opoznienia_min)
+  )
+)
+
+tt(
+  statystyki_ciagle,
+  caption = "Podstawowe statystyki opisowe dla wielkości opóźnienia oraz jego zmiany na odcinku"
+) |>
+  format_tt(digits = 2, num_fmt = "decimal", num_mark_dec = ",") |>
+  style_tt(align = "lrr")
+```
+
+Zestawienie w tabeli ujawnia wyraźną asymetrię rozkładu opóźnień oraz dużą zmienność sytuacji na pojedynczych odcinkach:
+
+- **Średnia mocno zawyża obraz opóźnień:** Co najmniej 25% odjazdów odbywa się całkowicie punktualnie (minimum oraz Q1 wynoszą **`r round(min(dane_wspolne$opoznienie_min), 2)` min**), połowa mieści się w jednej minucie (mediana **`r round(median(dane_wspolne$opoznienie_min), 2)` min**), a 75% nie przekracza **`r round(quantile(dane_wspolne$opoznienie_min, 0.75), 2)` min** (Q3). Tymczasem średnia wynosi aż **`r round(mean(dane_wspolne$opoznienie_min), 2)` min** przy odchyleniu standardowym **`r round(sd(dane_wspolne$opoznienie_min), 2)` min** — jest to efekt pojedynczych, ekstremalnych zakłóceń sięgających **`r round(max(dane_wspolne$opoznienie_min), 2)` min**. Dla przewoźnika oznacza to, że ocena punktualności wyłącznie na podstawie średniej byłaby myląca.
+- **Na większości odcinków czas jest stabilny, ale zdarzają się gwałtowne skoki:** Dla zmiany opóźnienia aż trzy miary położenia — Q1, mediana i Q3 — wynoszą **`r round(median(dane_wspolne$delta_opoznienia_min), 2)` min**, przy minimalnie dodatniej średniej (**`r round(mean(dane_wspolne$delta_opoznienia_min), 2)` min**). Za tą pozorną stabilnością kryje się jednak spore rozproszenie (odchylenie standardowe **`r round(sd(dane_wspolne$delta_opoznienia_min), 2)` min**): przy dobrych rezerwach rozkładowych pociąg potrafi nadrobić nawet **`r abs(round(min(dane_wspolne$delta_opoznienia_min), 2))` min** (minimum **`r round(min(dane_wspolne$delta_opoznienia_min), 2)` min**), podczas gdy nagłe utrudnienie potrafi dołożyć aż **`r round(max(dane_wspolne$delta_opoznienia_min), 2)` min** na jednym międzyodcinku.
+
+```{r}
+#| label: obliczenia-korelacje-dynamika
+#| include: false
+
+# Korelacje dla całości oraz po odfiltrowaniu pociągów punktualnych
+kor_pearson_all <- cor(dane_wspolne$opoznienie_min, dane_wspolne$delta_opoznienia_min)
+kor_spearman_all <- cor(dane_wspolne$opoznienie_min, dane_wspolne$delta_opoznienia_min, method = "spearman")
+
+dane_tylko_opoznione <- dane_wspolne |> filter(opoznienie_min > 0)
+kor_pearson_op <- cor(dane_tylko_opoznione$opoznienie_min, dane_tylko_opoznione$delta_opoznienia_min)
+kor_spearman_op <- cor(dane_tylko_opoznione$opoznienie_min, dane_tylko_opoznione$delta_opoznienia_min, method = "spearman")
+```
+
+Aby sprawdzić, czy większe opóźnienie na poprzedniej stacji sprzyja jego odrabianiu czy dalszemu narastaniu, obliczono najpierw globalne współczynniki korelacji dla całego zbioru oraz wyłącznie dla składów już opóźnionych ($n =$ **`r nrow(dane_tylko_opoznione)`** kursów z opóźnieniem powyżej `0 min`). Dla wszystkich obserwacji liniowa korelacja Pearsona jest bliska zera ($r =$ **`r format(round(kor_pearson_all, 2), decimal.mark = ",")`**), a rangowy współczynnik Spearmana wskazuje jedynie na słabą zależność ujemną ($\rho =$ **`r format(round(kor_spearman_all, 2), decimal.mark = ",")`**). Po odrzuceniu pociągów punktualnych obie miary niemal zanikają ($r =$ **`r format(round(kor_pearson_op, 2), decimal.mark = ",")`**, $\rho =$ **`r format(round(kor_spearman_op, 2), decimal.mark = ",")`**). Tak bliski zeru wynik globalny nie oznacza jednak braku związku między zmiennymi, lecz wskazuje na jego nieliniowy charakter — gdy w jednym zbiorze połączymy składy punktualne (które mogą wyłącznie łapać opóźnienia), pociągi lekko opóźnione (nadrabiające czas dzięki rezerwom rozkładowym) oraz składy z dużymi stratami, przeciwstawne tendencje wzajemnie się znoszą. Dlatego, aby uchwycić rzeczywistą dynamikę zmian na trasie, przejazdy podzielono na sześć grup: pociągi punktualne (`0 min`) oraz pięć przedziałów wielkości opóźnienia dla składów już opóźnionych (`> 0 min`) (Tabela 2).
+
+```{r}
+#| label: tabela-przedzialy-opoznien
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tinytable)
+
+tabela_dynamika <- dane_wspolne |>
+  mutate(
+    przedzial_opoznienia = cut(
+      opoznienie_min,
+      breaks = c(-Inf, 0, 5, 15, 30, 60, Inf),
+      labels = c(
+        "0 min",
+        "1–5 min",
+        "6–15 min",
+        "16–30 min",
+        "31–60 min",
+        "> 60 min"
+      )
+    )
+  ) |>
+  group_by(przedzial_opoznienia) |>
+  summarise(
+    Opóźnienie = first(przedzial_opoznienia),
+    Kursy = n(),
+    srednia = mean(delta_opoznienia_min),
+    mediana = median(delta_opoznienia_min),
+    nadrobiono = mean(delta_opoznienia_min < 0) * 100,
+    bez_zmian = mean(delta_opoznienia_min == 0) * 100,
+    wzrost = mean(delta_opoznienia_min > 0) * 100,
+    .groups = "drop"
+  ) |>
+  select(-przedzial_opoznienia) |>
+  setNames(c(
+    "Opóźnienie",
+    "Kursy",
+    "Średnia\nzmiana [min]",
+    "Mediana\nzmiany [min]",
+    "Nadrobiono\n[%]",
+    "Bez zmian\n[%]",
+    "Wzrost\n[%]"
+  ))
+
+tt(
+  tabela_dynamika,
+  caption = "Dynamika zmiany opóźnienia na kolejnym odcinku w zależności od wielkości opóźnienia na poprzedniej stacji"
+) |>
+  format_tt(j = 3:7, digits = 2, num_fmt = "decimal", num_mark_dec = ",") |>
+  style_tt(align = "lrrrrrr") |>
+  style_tt(i = 0, align = "lrrrrrr", alignv = "t")
+```
+
+Dane w Tabeli 2 pokazują wyraźną nieliniowość w zachowaniu opóźnień na trasie:
+
+- **`0 min` (`r tabela_dynamika[[1, 2]]` kursów):** Pociąg ruszający punktualnie nie może nadrobić czasu (**`r format(round(tabela_dynamika[[1, 5]], 2), decimal.mark = ",")`%**). W **`r format(round(tabela_dynamika[[1, 6]], 2), decimal.mark = ",")`%** przypadków utrzymuje czas rozkładowy (mediana **`r format(round(tabela_dynamika[[1, 4]], 2), decimal.mark = ",")` min**), natomiast w **`r format(round(tabela_dynamika[[1, 7]], 2), decimal.mark = ",")`%** pojawia się opóźnienie, co daje średnią zmianę **`r format(round(tabela_dynamika[[1, 3]], 2), decimal.mark = ",")` min**.
+- **`1–5 min` (`r tabela_dynamika[[2, 2]]` kursów):** To jedyna grupa o większej liczebności z ujemną średnią zmianą (**`r format(round(tabela_dynamika[[2, 3]], 2), decimal.mark = ",")` min** przy medianie **`r format(round(tabela_dynamika[[2, 4]], 2), decimal.mark = ",")` min**). Drobne opóźnienia częściej maleją (**`r format(round(tabela_dynamika[[2, 5]], 2), decimal.mark = ",")`%**) niż rosną (**`r format(round(tabela_dynamika[[2, 7]], 2), decimal.mark = ",")`%**), choć blisko połowa przejazdów pozostaje bez zmian (**`r format(round(tabela_dynamika[[2, 6]], 2), decimal.mark = ",")`%**).
+- **`6–15 min` (`r tabela_dynamika[[3, 2]]` kursów):** Średnia zmiana przechodzi na wartość dodatnią (**`r format(round(tabela_dynamika[[3, 3]], 2), decimal.mark = ",")` min**, mediana **`r format(round(tabela_dynamika[[3, 4]], 2), decimal.mark = ",")` min**). Udział kursów bez zmian spada do **`r format(round(tabela_dynamika[[3, 6]], 2), decimal.mark = ",")`%**, a opóźnienie nadal częściej maleje (**`r format(round(tabela_dynamika[[3, 5]], 2), decimal.mark = ",")`%**) niż rośnie (**`r format(round(tabela_dynamika[[3, 7]], 2), decimal.mark = ",")`%**), jednak rzadkie większe przyrosty zawyżają średnią.
+- **`16–30 min` (`r tabela_dynamika[[4, 2]]` kursy):** Średnia zmiana jest bliska zeru (**`r format(round(tabela_dynamika[[4, 3]], 2), decimal.mark = ",")` min**, mediana **`r format(round(tabela_dynamika[[4, 4]], 2), decimal.mark = ",")` min**). Straty odrabia **`r format(round(tabela_dynamika[[4, 5]], 2), decimal.mark = ",")`%** składów, bez zmian jedzie **`r format(round(tabela_dynamika[[4, 6]], 2), decimal.mark = ",")`%**, a dalszy wzrost dotyczy **`r format(round(tabela_dynamika[[4, 7]], 2), decimal.mark = ",")`%** przejazdów.
+- **`31–60 min` (`r tabela_dynamika[[5, 2]]` kursów):** Odsetek kursów bez zmian jest tu najniższy wśród grup powyżej 100 obserwacji (**`r format(round(tabela_dynamika[[5, 6]], 2), decimal.mark = ",")`%**), natomiast udział przejazdów z dalszym wzrostem opóźnienia osiąga maksimum (**`r format(round(tabela_dynamika[[5, 7]], 2), decimal.mark = ",")`%** wobec **`r format(round(tabela_dynamika[[5, 5]], 2), decimal.mark = ",")`%** z redukcją; średnia **`r format(round(tabela_dynamika[[5, 3]], 2), decimal.mark = ",")` min**, mediana **`r format(round(tabela_dynamika[[5, 4]], 2), decimal.mark = ",")` min**).
+- **`> 60 min` (`r tabela_dynamika[[6, 2]]` kursy):** W tej najmniej licznej grupie rozkład odwraca się — ponad połowa składów (**`r format(round(tabela_dynamika[[6, 5]], 2), decimal.mark = ",")`%**) zmniejsza opóźnienie (mediana **`r format(round(tabela_dynamika[[6, 4]], 2), decimal.mark = ",")` min**, średnia **`r format(round(tabela_dynamika[[6, 3]], 2), decimal.mark = ",")` min**), **`r format(round(tabela_dynamika[[6, 6]], 2), decimal.mark = ",")`%** utrzymuje je bez zmian, a wzrost dotyczy tylko **`r format(round(tabela_dynamika[[6, 7]], 2), decimal.mark = ",")`%** przypadków. Ze względu na małą liczebność próby (`r tabela_dynamika[[6, 2]]` obserwacje) wynik ten należy interpretować ostrożnie.
+
+```{r}
+#| label: wykres-dynamika-boxplot-jitter
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "Rozkład zmiany opóźnienia na kolejnym odcinku w zależności od opóźnienia na poprzedniej stacji"
+#| fig-width: 8.5
+#| fig-height: 5
+
+library(tidyverse)
+
+dane_do_wykresu <- dane_wspolne |>
+  mutate(
+    przedzial_opoznienia = cut(
+      opoznienie_min,
+      breaks = c(-Inf, 0, 5, 15, 30, 60, Inf),
+      labels = c(
+        "0 min",
+        "1–5 min",
+        "6–15 min",
+        "16–30 min",
+        "31–60 min",
+        "> 60 min"
+      )
+    ),
+    przedzial_opoznienia = fct_rev(przedzial_opoznienia)
+  )
+
+ggplot(dane_do_wykresu, aes(x = delta_opoznienia_min, y = przedzial_opoznienia)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey40", linewidth = 0.7) +
+  # Punkty w ciepłym koralowo-łososiowym odcieniu z palety magma
+  geom_jitter(
+    height = 0.22,
+    width = 0.15,
+    alpha = 0.22,
+    size = 1.15,
+    color = "#f1605d"
+  ) +
+  # Pudełka z obrysem grey15 jak na mapie
+  geom_boxplot(
+    width = 0.42,
+    fill = "white",
+    alpha = 0.78,
+    color = "grey15",
+    outlier.shape = NA,
+    linewidth = 0.55
+  ) +
+  # Średnie w głębokim fiolecie z górnej części skali magma
+  stat_summary(
+    fun = mean,
+    geom = "point",
+    shape = 18,
+    size = 3.4,
+    color = "#51127c"
+  ) +
+  coord_cartesian(xlim = c(-20, 60)) +
+  scale_x_continuous(breaks = seq(-15, 60, by = 15)) +
+  labs(
+    x = "Zmiana opóźnienia na kolejnym odcinku [min]\n(wartości ujemne = nadrobienie czasu, dodatnie = wzrost opóźnienia)",
+    y = "Opóźnienie na poprzedniej stacji"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    axis.title = element_text(face = "bold", color = "grey15"),
+    axis.text.y = element_text(face = "bold", size = 10, color = "grey15")
+  )
+```
+
+Uzupełnieniem zestawienia w Tabeli 2 jest wykres rozkładu zmiany opóźnienia w poszczególnych przedziałach. Wizualizacja potwierdza, dlaczego przy zerowej medianie (pionowa linia wewnątrz pudełek) średnie arytmetyczne (fioletowe romby) przyjmują wartości dodatnie w przedziałach `0 min` oraz `6–60 min` — rozkład jest tam wyraźnie prawostronnie skośny, a rozrzut obserwacji systematycznie rośnie wraz z wielkością opóźnienia początkowego. Dopiero w ostatniej grupie (`> 60 min`) zarówno pudełko, jak i chmura punktów oraz średnia wyraźnie przesuwają się na lewo od linii zerowej.
+
+### 3.1.2. Wpływ temperatury powietrza na opóźnienia
+
+Warunki atmosferyczne są jednym z najbardziej intuicyjnych czynników mogących zakłócać punktualność ruchu kolejowego — zarówno niskie temperatury (ryzyko oblodzenia sieci trakcyjnej czy zamarzania rozjazdów), jak i wysokie (odkształcenia szyn) mogą wymuszać ograniczenia prędkości. Aby sprawdzić, czy w badanej próbie przejazdów PKP Intercity temperatura powietrza realnie wpływa na czas jazdy, zestawiono jej wartości z zarejestrowanym poziomem opóźnień.
+
+```{r}
+#| label: wykres-temperatura-opoznienia
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "Zależność między temperaturą powietrza a opóźnieniem pociągów PKP Intercity"
+#| fig-width: 8.5
+#| fig-height: 4.8
+
+ggplot(dane_wspolne, aes(x = temperatura_c, y = opoznienie_min)) +
+  geom_jitter(
+    width = 0.15,
+    height = 0.2,
+    alpha = 0.2,
+    size = 1.2,
+    color = "#f1605d"
+  ) +
+  geom_smooth(
+    method = "gam",
+    formula = y ~ s(x, bs = "cs"),
+    color = "#51127c",
+    fill = "#b63679",
+    alpha = 0.25,
+    linewidth = 1.1
+  ) +
+  scale_x_continuous(breaks = seq(-2, 16, by = 2)) +
+  scale_y_continuous(breaks = scales::pretty_breaks(n = 8)) +
+  labs(
+    x = "Temperatura powietrza [°C]",
+    y = "Opóźnienie pociągu [min]"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.minor = element_blank(),
+    axis.title = element_text(face = "bold", color = "grey15"),
+    axis.text = element_text(color = "grey15")
+  )
+```
+
+Na Rysunku 2 zestawiono poziom opóźnień pociągów PKP Intercity z temperaturą powietrza zarejestrowaną w trakcie kursu. Analiza poszczególnych elementów wizualizacji prowadzi do następujących obserwacji:
+
+- **Rozkład pojedynczych obserwacji (punkty rozrzutu):** Największe zagęszczenie przejazdów koncentruje się w przedziale temperatur od `2 °C` do `12 °C` oraz przy opóźnieniach bliskich zeru. Jednocześnie pojedyncze przypadki znacznych opóźnień przekraczających `60 min` (z maksimum sięgającym `75 min`) nie grupują się na skraju osi temperatur, lecz występują przy umiarkowanych, dodatnich warunkach termicznych (`2–11 °C`).
+- **Wygładzona krzywa trendu (fioletowa linia GAM):** Przebieg linii trendu pozostaje niemal idealnie płaski w całym badanym zakresie, utrzymując się na stabilnym poziomie około `3–5 min`. Potwierdza to brak istotnej zależności monotonicznej.
+- **Pas niepewności (jasnofioletowy 95% przedział ufności):** W środkowej części rozkładu (`2–11 °C`) wstążka wokół krzywej trendu jest bardzo wąska, co świadczy o wysokiej precyzji oszacowania średniego opóźnienia dzięki dużej liczbie kursów. Wyraźne rozszerzenie przedziału ufności widoczne jest jedynie na krańcach wykresu (poniżej `0 °C`, oraz powyżej `13 °C`), gdzie mała liczebność próby zwiększa niepewność statystyczną.
+
+W badanej próbie łagodne warunki termiczne nie stanowią czynnika generującego opóźnienia w ruchu pociągów PKP Intercity — nawet najpoważniejsze zakłócenia powyżej godziny pojawiały się przy standardowej, dodatniej temperaturze. Oznacza to, że źródeł opóźnień należy szukać poza bieżącą temperaturą powietrza (np. w ograniczeniach przepustowości infrastruktury lub zamknięciach torowych), a ewentualny negatywny wpływ pogody mógłby ujawnić się dopiero przy ekstremalnych zjawiskach wykraczających poza badany zakres, takich jak silne mrozy lub upały.
 
 ## Analiza geograficzna
 
