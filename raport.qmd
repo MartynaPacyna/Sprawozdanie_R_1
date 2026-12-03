@@ -399,6 +399,56 @@ Na Rysunku 2 zestawiono poziom opóźnień pociągów PKP Intercity z temperatur
 
 W badanej próbie łagodne warunki termiczne nie stanowią czynnika generującego opóźnienia w ruchu pociągów PKP Intercity — nawet najpoważniejsze zakłócenia powyżej godziny pojawiały się przy standardowej, dodatniej temperaturze. Oznacza to, że źródeł opóźnień należy szukać poza bieżącą temperaturą powietrza (np. w ograniczeniach przepustowości infrastruktury lub zamknięciach torowych), a ewentualny negatywny wpływ pogody mógłby ujawnić się dopiero przy ekstremalnych zjawiskach wykraczających poza badany zakres, takich jak silne mrozy lub upały.
 
+### 3.1.3. Wpływ przebytego dystansu od stacji początkowej na opóźnienia
+
+Z perspektywy pasażera wsiadającego do pociągu na trasie międzyregionalnej lub tranzytowej naturalnie nasuwa się pytanie: czy im dalej pociąg jedzie od stacji początkowej, tym większe jest ryzyko, że przyjeZ jednej strony im dłuższa trasa, tym więcej potencjalnych przyczyn opóźnień — od postojów na kolejnych stacjach pośrednich po lokalne ograniczenia prędkości — przez co pojedyncze, niewielkie straty czasowe mogą wywołać reakcję łańcuchową i stopniowo narastać. Z drugiej strony konstruktorzy rozkładów jazdy uwzględniają na dłuższych odcinkach tzw. rezerwy czasowe, które pozwalają maszyniście nadrobić wcześniejsze straty i wrócić do rozkładowego czasu przejazdu.
+
+Zbadamy, jak zmienia się poziom opóźnień wraz ze wzrostem skumulowanego dystansu przebytego od stacji początkowej (`dlugosc_trasy`, wyrażonego w kilometrach).
+
+```{r}
+#| label: fig-dystans-gestosc
+#| fig-cap: "Gęstość rozkładu opóźnień w zależności od przebytego dystansu od stacji początkowej"
+#| echo: false
+#| message: false
+#| warning: false
+
+ggplot(dane_wspolne, aes(x = dlugosc_trasy, y = opoznienie_min)) +
+  geom_bin2d(bins = 28) +
+  scale_fill_viridis_c(
+    option = "magma",
+    direction = -1,
+    trans = "log10",
+    name = "Liczba kursów\n(skala log)"
+  ) +
+  geom_smooth(
+    method = "gam",
+    formula = y ~ s(x, bs = "cs"),
+    color = "#2B2D42",
+    fill = "#51127C",
+    linewidth = 1.2,
+    alpha = 0.25
+  ) +
+  scale_x_continuous(breaks = seq(0, 1000, by = 200)) +
+  labs(
+    x = "Przebyty dystans od stacji początkowej [km]",
+    y = "Opóźnienie wyjściowe [min]"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.minor = element_blank(),
+    axis.title = element_text(face = "plain", color = "#222222"),
+    legend.position = "right"
+  )
+```
+
+Na wykresie przedstawiono dwuwymiarową mapę gęstości rozkładu przejazdów (w logarytmicznej skali liczebności) wraz z wygładzoną krzywą trendu GAM dla zależności między przebytym dystansem od stacji początkowej a poziomem opóźnienia. Analiza poszczególnych elementów wizualizacji pozwala sformułować następujące obserwacje:
+
+- **Kursy punktualne lub z minimalnym opóźnieniem (ciemne kafelki przy osi poziomej):** Najciemniejszy pas — barwy od ciemnofioletowej do niemal czarnej, oznaczającej ponad `100` obserwacji w pojedynczej komórce — rozciąga się u samego dołu wykresu w przedziale opóźnień `0–5 min` na dystansie od `0` do około `650 km`. Oznacza to, że podstawowa część połączeń realizowana jest punktualnie lub z niewielkim odchyleniem, jednak powyżej `700 km` zagęszczenie kursów bez opóźnień wyraźnie spada (kolor komórek przechodzi w jasny pomarańcz i żółć).
+- **Narastanie opóźnień wraz z dystansem (pomarańczowe i jasnożółte komórki):** Wraz ze wzrostem przebytego dystansu górna granica chmury obserwacji wyraźnie przesuwa się ku górze. O ile w pierwszych `200 km` pojedyncze kafelki rzadko przekraczają `45–50 min`, o tyle w drugiej połowie długich relacji (`450–800 km`) tworzy się wyraźne skupisko poważnych zakłóceń rzędu `55–70 min`. Zwłaszcza najwyżej położony, pojedynczy jasnożółty kafelek reprezentujący pojedynczą obserwację o rekordowym w całym zbiorze opóźnieniu 75 min, które odnotowano dopiero po przejechaniu około 780 km — pokazuje, że najbardziej skrajny przypadek w badanych danych wystąpił właśnie na zaawansowanym etapie długiej relacji.
+- **Wygładzona krzywa trendu i pas niepewności (ciemna linia GAM):** Krzywa trendu wykazuje stały, niemal liniowy wzrost w całym badanym zakresie odległości — od około `1,5 min` tuż po wyjeździe ze stacji początkowej do blisko `10 min` przy `1000 km`. Wąski pas 95% przedziału ufności potwierdza wysoką stabilność oszacowania trendu aż do około `700 km`, rozszerzając się dopiero na samym końcu skali, gdzie pociągów pokonujących tak długie trasy jest już znacznie mniej
+
+Przeprowadzona analiza wskazuje, że w badanych danych przeważa stopniowe narastanie opóźnień wraz z pokonywanym dystansem. Drobne straty czasowe z kolejnych odcinków trasy wydają się kumulować w trakcie podróży, przez co na dalszych etapach relacji przeciętne spóźnienia są wyraźnie wyższe niż na początku kursu. Rezerwy czasowe w rozkładzie jazdy zdają się jedynie ograniczać tempo dalszego przyrostu opóźnień i zazwyczaj nie wystarczają do pełnego odrobienia strat powstałych wcześniej.
+
 ## Podział na rodzaje pociągów
 
 Czy rodzaj pociągu ma znaczenie dla powstawania opóźnień? Sprawdźmy to, porównując średni przyrost opóźnienia na odcinku oraz odsetek kursów notujących wzrost opóźnienia w podziale na poszczególne kategorie składów. Między polskimi stacjami podróżują 4 rodzaje pociągów:
