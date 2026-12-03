@@ -128,7 +128,15 @@ dane_wspolne <- dane_raw |>
 
 ## Podział na rodzaje pociągów
 
-Czy rodzaj pociągu ma znaczenie w opóźnieniach? Sprawdzmy to na podstawie czegostam
+Czy rodzaj pociągu ma znaczenie w opóźnieniach? Sprawdzmy to na podstawie czegostam. Między Polskimi stacjami podrożują 4 rodzaje pociągów:
+
+- EIP (Express InterCity Premium) – składy Pendolino; najwyższy standard i prędkość do ok. 200 km/h, obowiązkowa rezerwacja miejsca,
+
+- EIC (Express InterCity) – szybkie pociągi ekspresowe łączące główne miasta w kraju i za granicą.
+
+-  IC (InterCity) – pociągi dalekobieżne o podwyższonym komforcie, kursujące między większymi i mniejszymi ośrodkami.
+
+- TLK (Twoje Linie Kolejowe) – kategoria ekonomiczna z rozbudowaną siatką połączeń i większą liczbą postojów.
 
 ```{r}
 dane_rodzaje_pociagow <- dane_wspolne |>
@@ -142,7 +150,7 @@ dane_rodzaje_pociagow <- dane_wspolne |>
 
 knitr::kable(
   dane_rodzaje_pociagow,
-  col.names = c("Kategoria pociągu", "Liczba odcinków", "Średnie opóźnienie [min]", "Odsetek opóźnień [%]"),
+  col.names = c("Kategoria pociągu", "Liczba przejazdów", "Średnie opóźnienie [min]", "Odsetek opóźnień [%]"),
   align = "lrrr"
 )
 ```
