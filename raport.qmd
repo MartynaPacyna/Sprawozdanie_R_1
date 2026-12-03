@@ -210,11 +210,17 @@ dane_wspolne <- dane_raw |>
 glimpse(dane_wspolne)
 ```
 
+## Wpływ infrastruktury
+
+```{r}
+tabelka_1 <- dane_wspolne |>
+  group_by(czy_zamkniecie_toru, dlugosc_zamkniecia_km, ograniczenie_predkosci, dlugosc_ograniczenia_km) |>
+
+gg.plot() + 
+  
+
+```
 ## Analiza geograficzna
-
-### Ranking stacji o największych opóźnieniach
-
-W celu zidentyfikowania głównych „wąskich gardeł” na sieci kolejowej poukładano dane według stacji. Uwzględniono stacje obsługujące co najmniej 15 kursów w badanej próbie, aby wyeliminować wpływ pojedynczych zdarzeń losowych na małych przystankach.
 
 ```{r}
 #| label: tabela-miasta
@@ -333,6 +339,10 @@ ggplot() +
   )
 ```
 
+Na powyższej mapie przedstawiono wszystkie stacje kolejowe ujęte w badaniu, z wyróżnieniem największych aglomeracji. Wielkość każdego punktu odpowiada liczbie obsłużonych kursów (im większy okrąg, tym większe natężenie ruchu), natomiast kolor odzwierciedla średnie opóźnienie pociągów na danej stacji.
+
+Z wykresu wynika, że w większych ośrodkach kolejowych przeciętne opóźnienia są wyższe i bardziej skupione niż na przypadkowych, mniejszych przystankach. Widać również wyraźne zróżnicowanie regionalne — największe natężenie ruchu koncentruje się w centrum kraju, natomiast wyższe średnie opóźnienia częściej pojawiają się w południowej i południowo-zachodniej Polsce. Nasuwa to pytanie, czy za takie rozbieżności odpowiadają parametry infrastruktury oraz prowadzone prace na liniach, co zostanie dokładniej sprawdzone w ramach pytania badawczego nr 1. Na mapie widoczne są także pojedyncze wartości odstające — przykładowo na samym południu kraju znajduje się stacja o bardzo wysokim średnim opóźnieniu, położona poza głównymi trasami kolejowymi (prawdopodobnie w rejonie górskim lub na końcu lokalnej trasy, gdzie pojedyncze zdarzenie mocno zawyża średnią).
+
 ```{r}
 #| label: wykres-aglomeracje
 #| fig-width: 7.5
@@ -372,6 +382,16 @@ statystyki_stacji |>
     y = "Średnie opóźnienie na stacji [min]"
   )
 ```
+
+Powyższy wykres pudełkowy pozwala bezpośrednio porównać rozkład opóźnień w zależności od wielkości stacji (mierzonej liczbą obsługiwanych przejazdów). Pozioma kreska wewnątrz każdego pudełka oznacza medianę (wartość środkową), wysokość samego pudełka pokazuje przedział, w którym mieści się połowa najbardziej typowych wyników, a pojedyncze kropki nad wąsami to skrajne przypadki odstające. Z przedstawionych danych można wyciągnąć kilka ciekawych wniosków dotyczących wpływu natężenia ruchu na punktualność pociągów.
+
+Typowe średnie opóźnienie w dużych aglomeracjach (\>40 kursów) wynosi około 5 minut i jest najwyższe spośród wszystkich analizowanych grup. Jednocześnie pudełko dla tej kategorii jest bardzo wąskie, co oznacza, że opóźnienia są tam powtarzalne, stabilne i przewidywalne, a skrajne odchylenia zdarzają się rzadko.
+
+Dla średnich ośrodków (15-39 kursów) mediana jest nieco niższa niż w dużych aglomeracjach, jednak samo pudełko oraz wąsy są wyraźnie dłuższe. W tej grupie mieszczą się zarówno stacje bardzo punktualne, jak i takie, gdzie średnie opóźnienia sięgają blisko 10 minut. Nie występują tu żadne wartości odstające, ponieważ wyniki w tym zbiorze są równomiernie zróżnicowane.
+
+Połowa małych przystanków (\<15 kursów) notuje średnie opóźnienia najniższe ze wszystkich omawianych grup. Mimo to nad górnym wąsem pojawia się najwięcej punktów odstających (powyżej 10 minut), co pokazuje, że przy małej liczbie kursów nawet jedno poważne zakłócenie na trasie potrafi drastycznie zawyżyć średni wynik stacji.
+
+Podsumowując, duże aglomeracje generują nieco wyższy, ale bardzo stabilny i przewidywalny poziom opóźnień (około 5 minut), natomiast największą niestabilność oraz skrajne odchylenia od rozkładu jazdy obserwuje się na stacjach średnich i małych.
 
 ## Bibliografia
 
