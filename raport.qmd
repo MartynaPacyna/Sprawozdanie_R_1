@@ -32,95 +32,7 @@ Połączenie informacji z tych trzech obszarów umożliwia analizowanie opóźni
 
 ## 1.3 Charakterystyka zmiennych
 
-### Charakterystyka zmiennych
-
 W analizowanym zbiorze występuje 57 zmiennych opisujących opóźnienia pociągów, przebieg tras, warunki przejazdu, infrastrukturę kolejową oraz warunki atmosferyczne. Poniżej przedstawiono ich znaczenie, jednostki miary i możliwe wartości.
-
-#### 1. Opóźnienia i zakłócenia
-
-- **`delta_delay`** – zmiana opóźnienia pociągu pomiędzy poprzednim a aktualnym postojem; jednostka: minuty; wartości ujemne, zero lub dodatnie.
-- **`difficulty_id`** – kod kategorii utrudnienia na stacji; zmienna jakościowa zakodowana liczbowo; według dokumentacji wartości od 0 do 43, gdzie 0 oznacza brak utrudnienia.
-- **`prev_delay_departure_min`** – opóźnienie odjazdu z poprzedniej stacji; jednostka: minuty; wartości ujemne, zero lub dodatnie.
-- **`is_prev_departure_delay_imputed`** – informacja, czy opóźnienie odjazdu z poprzedniej stacji zostało oszacowane; wartości: 0 – nie, 1 – tak.
-
-#### 2. Identyfikatory i przebieg trasy
-
-- **`run_id`** – identyfikator pojedynczego zaplanowanego przejazdu pociągu; zmienna identyfikacyjna, bez jednostki.
-- **`station_id`** – identyfikator stacji kolejowej; zmienna identyfikacyjna, bez jednostki.
-- **`stop_order`** – kolejny numer postoju na trasie pociągu; wartości całkowite, numeracja rozpoczyna się od 1.
-- **`segment_id`** – identyfikator skierowanego odcinka linii kolejowej pomiędzy kolejnymi stacjami; zmienna identyfikacyjna, bez jednostki.
-- **`service_id`** – identyfikator połączenia kolejowego; zmienna identyfikacyjna, bez jednostki.
-- **`category_code`** – kategoria handlowa pociągu; możliwe wartości: EIP, EIC, IC oraz TLK.
-- **`distance_from_start_km`** – skumulowana odległość od stacji początkowej do aktualnego postoju; jednostka: kilometry; wartości nieujemne.
-- **`is_international`** – informacja, czy połączenie jest międzynarodowe; wartości: 0 – połączenie krajowe, 1 – międzynarodowe.
-
-#### 3. Czas przejazdu i rezerwy rozkładowe
-
-- **`min_technical_time_min`** – minimalny empiryczny czas przejazdu danego odcinka; jednostka: minuty; wartości dodatnie.
-- **`time_reserve_min`** – rezerwa czasowa uwzględniona w rozkładzie jazdy, obliczana jako różnica między zaplanowanym a minimalnym technicznym czasem przejazdu; jednostka: minuty.
-
-#### 4. Zapełnienie pociągów
-
-- **`occupancy_id`** – kod kategorii zapełnienia pociągu; wartości: 4 – poniżej 50%, 5 – od 50% do 80%, 6 – powyżej 80%.
-- **`occupancy_level`** – poziom zapełnienia pociągu; wartości: 1 – poniżej 50%, 2 – od 50% do 80%, 3 – powyżej 80%.
-
-#### 5. Zmienne kalendarzowe i czasowe
-
-- **`day_of_week`** – numer dnia tygodnia; wartości od 0 do 6, gdzie 0 oznacza poniedziałek, a 6 niedzielę.
-- **`day_category`** – rodzaj dnia w kalendarzu; możliwe wartości: „Inny”, „Dzień przed świętem” oraz „Dzień po święcie”.
-- **`arrival_hour_sin`** – sinusowa transformacja godziny przyjazdu; zmienna bez jednostki, wartości od -1 do 1.
-- **`arrival_hour_cos`** – cosinusowa transformacja godziny przyjazdu; zmienna bez jednostki, wartości od -1 do 1.
-- **`departure_hour_sin`** – sinusowa transformacja godziny odjazdu; zmienna bez jednostki, wartości od -1 do 1.
-- **`departure_hour_cos`** – cosinusowa transformacja godziny odjazdu; zmienna bez jednostki, wartości od -1 do 1.
-- **`month_sin`** – sinusowa transformacja miesiąca, uwzględniająca cykliczność roku; zmienna bez jednostki, wartości od -1 do 1.
-- **`month_cos`** – cosinusowa transformacja miesiąca, uwzględniająca cykliczność roku; zmienna bez jednostki, wartości od -1 do 1.
-
-#### 6. Utrudnienia infrastrukturalne
-
-- **`edge_active_difficulty_id`** – kod najpoważniejszego aktywnego utrudnienia na danym odcinku, zgłoszonego przez inne pociągi w ciągu dwóch godzin przed odjazdem; wartości od 0 do 43, gdzie 0 oznacza brak utrudnienia.
-- **`edge_active_difficulty_p90`** – 90. percentyl historycznej oceny powagi aktywnych utrudnień na odcinku; zmienna liczbowa bez jednostki fizycznej.
-- **`is_track_closure`** – informacja o aktywnym zamknięciu torowym lub pracach utrzymaniowych; wartości: 0 – brak, 1 – występuje.
-- **`track_closure_length`** – łączna długość aktywnych zamknięć torowych na odcinku; jednostka: kilometry; wartości nieujemne.
-- **`is_speed_warning`** – informacja o aktywnym tymczasowym ograniczeniu prędkości; wartości: 0 – brak, 1 – występuje.
-- **`speed_warning_length`** – łączna długość odcinka objętego tymczasowymi ograniczeniami prędkości; jednostka: kilometry; wartości nieujemne.
-
-#### 7. Historyczne statystyki opóźnień i postojów
-
-Poniższe zmienne opisują historyczne dane obliczone w ruchomym oknie obejmującym 30 przejazdów. P50 oznacza medianę, P90 – 90. percentyl, a MAD – medianę odchyleń bezwzględnych od mediany. Wszystkie wartości wyrażone są w minutach.
-
-- **`station_scheduled_dwell_time_P50`** – mediana zaplanowanego czasu postoju pociągu na stacji.
-- **`station_scheduled_dwell_time_MAD`** – mediana odchyleń bezwzględnych zaplanowanego czasu postoju na stacji.
-- **`station_scheduled_dwell_time_P90`** – 90. percentyl zaplanowanego czasu postoju na stacji.
-- **`station_delta_stop_min_P50`** – mediana historycznej zmiany opóźnienia podczas postoju na stacji.
-- **`station_delta_stop_min_MAD`** – mediana odchyleń bezwzględnych historycznej zmiany opóźnienia podczas postoju.
-- **`station_delta_stop_min_P90`** – 90. percentyl historycznej zmiany opóźnienia podczas postoju.
-- **`edge_delta_edge_min_P50`** – mediana historycznej zmiany opóźnienia podczas przejazdu danym odcinkiem.
-- **`edge_delta_edge_min_MAD`** – mediana odchyleń bezwzględnych historycznej zmiany opóźnienia podczas przejazdu odcinkiem.
-- **`edge_delta_edge_min_P90`** – 90. percentyl historycznej zmiany opóźnienia podczas przejazdu odcinkiem.
-- **`edge_delta_delay_P50`** – mediana historycznej całkowitej zmiany opóźnienia na danym odcinku.
-- **`edge_delta_delay_P90`** – 90. percentyl historycznej całkowitej zmiany opóźnienia na danym odcinku.
-- **`edge_delta_delay_MAD`** – mediana odchyleń bezwzględnych historycznej całkowitej zmiany opóźnienia na danym odcinku.
-
-#### 8. Warunki atmosferyczne
-
-- **`temperature_2m`** – temperatura powietrza mierzona na wysokości 2 metrów; jednostka: stopnie Celsjusza (°C).
-- **`snowfall`** – godzinowa ilość opadów śniegu; jednostka: centymetry (cm); wartości nieujemne.
-- **`snow_depth`** – głębokość pokrywy śnieżnej; jednostka: metry (m); wartości nieujemne.
-- **`is_freezing_threshold`** – informacja o temperaturze nieprzekraczającej -2,75°C; wartości: 0 – warunek niespełniony, 1 – warunek spełniony.
-- **`is_heavy_precipitation`** – informacja o opadach godzinowych przekraczających 0,25 mm/h; wartości: 0 – warunek niespełniony, 1 – warunek spełniony.
-- **`is_frost_and_precip`** – informacja o jednoczesnym występowaniu temperatury poniżej 0°C i opadów przekraczających 0,25 mm/h; wartości: 0 – warunek niespełniony, 1 – warunek spełniony.
-- **`is_rain_with_snowcover`** – informacja o deszczu przekraczającym 0,35 mm/h przy pokrywie śnieżnej większej niż 0,075 m; wartości: 0 – warunek niespełniony, 1 – warunek spełniony.
-
-#### 9. Charakterystyka stacji i infrastruktury
-
-- **`passenger_volume_rank`** – kategoria stacji określona na podstawie rocznej liczby obsłużonych pasażerów; zmienna liczbowa bez jednostki fizycznej.
-- **`num_platforms`** – liczba peronów na stacji; jednostka: sztuki; wartości całkowite nieujemne.
-- **`num_platform_tracks`** – liczba torów peronowych na stacji; jednostka: sztuki; wartości całkowite nieujemne.
-- **`intersecting_lines_count`** – liczba linii kolejowych zbiegających się na stacji; jednostka: sztuki; wartości całkowite nieujemne.
-- **`is_node`** – informacja, czy stacja jest węzłem kolejowym spełniającym kryteria określone w dokumentacji; wartości: 0 – nie, 1 – tak.
-- **`is_passing_loop`** – informacja, czy stacja pełni funkcję mijanki na linii jednotorowej; wartości: 0 – nie, 1 – tak.
-- **`node_historical_hazard_intensity`** – historyczny wskaźnik intensywności występowania utrudnień w obrębie węzła stacyjnego; zmienna liczbowa bez jednostki fizycznej.
-- **`edge_historical_hazard_intensity`** – historyczny wskaźnik intensywności występowania utrudnień na danym odcinku linii kolejowej; zmienna liczbowa bez jednostki fizycznej.
 
 ## 1.4. Pytania badawcze
 
@@ -158,7 +70,9 @@ dane_raw <- read_csv("dane/pkp_intercity_delays_dataset/processed_tabular/train_
     snowfall,
     is_heavy_precipitation,
     is_node,
-    num_platforms
+    num_platforms,
+    is_frost_and_precip,
+    is_rain_with_snowcover
   )
 
 stacje_raw <- read_csv("dane/pkp_intercity_delays_dataset/raw/stations.csv") |>
@@ -188,7 +102,9 @@ dane_wspolne <- dane_raw |>
     czy_wezel = is_node,
     liczba_peronow = num_platforms,
     szerokosc_geo = latitude,
-    dlugosc_geo = longitude
+    dlugosc_geo = longitude,
+    mroz_i_opady = is_frost_and_precip,
+    deszcz_na_snieg = is_rain_with_snowcover
   ) |>
   mutate(
     stacja = as.factor(stacja),
@@ -204,10 +120,31 @@ dane_wspolne <- dane_raw |>
   filter(
     !is.na(stacja),
     !is.na(delta_opoznienia_min),
-    !is.na(opoznienie_min)
+    !is.na(opoznienie_min), 
+    !is.na(kategoria)
   )
 
-glimpse(dane_wspolne)
+```
+
+## Podział na rodzaje pociągów
+
+Czy rodzaj pociągu ma znaczenie w opóźnieniach? Sprawdzmy to na podstawie czegostam
+
+```{r}
+dane_rodzaje_pociagow <- dane_wspolne |>
+  group_by(kategoria) |>
+  summarise(
+    liczba_odcinkow = n(),
+    sredni_przyrost = mean(delta_opoznienia_min),
+    odsetek_opoznien = mean(delta_opoznienia_min > 0) * 100
+  ) |>
+  arrange(desc(sredni_przyrost))
+
+knitr::kable(
+  dane_rodzaje_pociagow,
+  col.names = c("Kategoria pociągu", "Liczba odcinków", "Średnie opóźnienie [min]", "Odsetek opóźnień [%]"),
+  align = "lrrr"
+)
 ```
 
 ## Wpływ infrastruktury
@@ -379,7 +316,7 @@ ggplot() +
 
 Na powyższej mapie przedstawiono wszystkie stacje kolejowe ujęte w badaniu, z wyróżnieniem największych aglomeracji. Wielkość każdego punktu odpowiada liczbie obsłużonych kursów (im większy okrąg, tym większe natężenie ruchu), natomiast kolor odzwierciedla średnie opóźnienie pociągów na danej stacji.
 
-Z wykresu wynika, że w większych ośrodkach kolejowych przeciętne opóźnienia są wyższe i bardziej skupione niż na przypadkowych, mniejszych przystankach. Widać również wyraźne zróżnicowanie regionalne — największe natężenie ruchu koncentruje się w centrum kraju, natomiast wyższe średnie opóźnienia częściej pojawiają się w południowej i południowo-zachodniej Polsce. Nasuwa to pytanie, czy za takie rozbieżności odpowiadają parametry infrastruktury oraz prowadzone prace na liniach, co zostanie dokładniej sprawdzone w ramach pytania badawczego nr 1. Na mapie widoczne są także pojedyncze wartości odstające - przykładowo na samym południu kraju znajduje się stacja o bardzo wysokim średnim opóźnieniu, położona poza głównymi trasami kolejowymi (prawdopodobnie w rejonie górskim lub na końcu lokalnej trasy, gdzie pojedyncze zdarzenie mocno zawyża średnią).
+Z wykresu wynika, że w większych ośrodkach kolejowych przeciętne opóźnienia są wyższe i bardziej skupione niż na przypadkowych, mniejszych przystankach. Widać również wyraźne zróżnicowanie regionalne — największe natężenie ruchu koncentruje się w centrum kraju, natomiast wyższe średnie opóźnienia częściej pojawiają się w południowej i południowo-zachodniej Polsce. Takie zróżnicowanie regionalne sugeruje dodatkowy wpływ pogody lub specyfiki taboru, co zostanie sprawdzone w kolejnych sekcjach analizy. Na mapie widoczne są także pojedyncze wartości odstające - przykładowo na samym południu kraju znajduje się stacja o bardzo wysokim średnim opóźnieniu, położona poza głównymi trasami kolejowymi (prawdopodobnie w rejonie górskim lub na końcu lokalnej trasy, gdzie pojedyncze zdarzenie mocno zawyża średnią).
 
 ```{r}
 #| label: wykres-aglomeracje
@@ -423,16 +360,16 @@ statystyki_stacji |>
 
 Powyższy wykres pudełkowy pozwala bezpośrednio porównać rozkład opóźnień w zależności od wielkości stacji (mierzonej liczbą obsługiwanych przejazdów). Pozioma kreska wewnątrz każdego pudełka oznacza medianę (wartość środkową), wysokość samego pudełka pokazuje przedział, w którym mieści się połowa najbardziej typowych wyników, a pojedyncze kropki nad wąsami to skrajne przypadki odstające. Z przedstawionych danych można wyciągnąć kilka ciekawych wniosków dotyczących wpływu natężenia ruchu na punktualność pociągów.
 
-Typowe średnie opóźnienie w dużych aglomeracjach (>40 kursów) wynosi około 5 minut i jest najwyższe spośród wszystkich analizowanych grup. Jednocześnie pudełko dla tej kategorii jest bardzo wąskie, co oznacza, że opóźnienia są tam powtarzalne, stabilne i przewidywalne, a skrajne odchylenia zdarzają się rzadko.
+Typowe średnie opóźnienie w dużych aglomeracjach (\>40 kursów) wynosi około 5 minut i jest najwyższe spośród wszystkich analizowanych grup. Jednocześnie pudełko dla tej kategorii jest bardzo wąskie, co oznacza, że opóźnienia są tam powtarzalne, stabilne i przewidywalne, a skrajne odchylenia zdarzają się rzadko.
 
 Dla średnich ośrodków (15-39 kursów) mediana jest nieco niższa niż w dużych aglomeracjach, jednak samo pudełko oraz wąsy są wyraźnie dłuższe. W tej grupie mieszczą się zarówno stacje bardzo punktualne, jak i takie, gdzie średnie opóźnienia sięgają blisko 10 minut. Nie występują tu żadne wartości odstające, ponieważ wyniki w tym zbiorze są równomiernie zróżnicowane.
 
-Połowa małych przystanków ( <15 kursów) notuje średnie opóźnienia najniższe ze wszystkich omawianych grup. Mimo to nad górnym wąsem pojawia się najwięcej punktów odstających (powyżej 10 minut), co pokazuje, że przy małej liczbie kursów nawet jedno poważne zakłócenie na trasie potrafi drastycznie zawyżyć średni wynik stacji.
+Połowa małych przystanków ( \<15 kursów) notuje średnie opóźnienia najniższe ze wszystkich omawianych grup. Mimo to nad górnym wąsem pojawia się najwięcej punktów odstających (powyżej 10 minut), co pokazuje, że przy małej liczbie kursów nawet jedno poważne zakłócenie na trasie potrafi drastycznie zawyżyć średni wynik stacji.
 
 Podsumowując, duże aglomeracje generują nieco wyższy, ale bardzo stabilny i przewidywalny poziom opóźnień (około 5 minut), natomiast największą niestabilność oraz skrajne odchylenia od rozkładu jazdy obserwuje się na stacjach średnich i małych.
 
 ## Bibliografia
 
-(1) <https://www.kaggle.com/datasets/marekk13/pkp-intercity-delays-dataset> 
-(2) <https://r-graph-gallery.com> 
+(1) <https://www.kaggle.com/datasets/marekk13/pkp-intercity-delays-dataset>
+(2) <https://r-graph-gallery.com>
 (3) <https://r4ds.hadley.nz>
