@@ -54,7 +54,7 @@ Aby dobrze przeprowadzić analizę i zrealizować jej cel, postawiono następuj�
 
 library(tidyverse)
 #wybrane kolumny, bo nie potrzebujemy wszystkich a te inne niektóre to po porstu juz obliczone głupotki
-
+dane <- read_csv("dane/pkp_intercity_delays_dataset/processed_tabular/train_delays_tabular_sample.csv")
 dane_raw <- read_csv("dane/pkp_intercity_delays_dataset/processed_tabular/train_delays_tabular_sample.csv") |>
   select(
     station_id,
@@ -73,7 +73,8 @@ dane_raw <- read_csv("dane/pkp_intercity_delays_dataset/processed_tabular/train_
     is_node,
     num_platforms,
     is_frost_and_precip,
-    is_rain_with_snowcover
+    is_rain_with_snowcover,
+    distance_from_start_km
   )
 
 stacje_raw <- read_csv("dane/pkp_intercity_delays_dataset/raw/stations.csv") |>
@@ -105,7 +106,8 @@ dane_wspolne <- dane_raw |>
     szerokosc_geo = latitude,
     dlugosc_geo = longitude,
     mroz_i_opady = is_frost_and_precip,
-    deszcz_na_snieg = is_rain_with_snowcover
+    deszcz_na_snieg = is_rain_with_snowcover,
+    dlugosc_trasy = distance_from_start_km
   ) |>
   mutate(
     stacja = as.factor(stacja),
@@ -398,7 +400,6 @@ Na Rysunku 2 zestawiono poziom opóźnień pociągów PKP Intercity z temperatur
 
 W badanej próbie łagodne warunki termiczne nie stanowią czynnika generującego opóźnienia w ruchu pociągów PKP Intercity — nawet najpoważniejsze zakłócenia powyżej godziny pojawiały się przy standardowej, dodatniej temperaturze. Oznacza to, że źródeł opóźnień należy szukać poza bieżącą temperaturą powietrza (np. w ograniczeniach przepustowości infrastruktury lub zamknięciach torowych), a ewentualny negatywny wpływ pogody mógłby ujawnić się dopiero przy ekstremalnych zjawiskach wykraczających poza badany zakres, takich jak silne mrozy lub upały.
 
-
 ## Podział na rodzaje pociągów
 
 Czy rodzaj pociągu ma znaczenie w opóźnieniach? Sprawdzmy to na podstawie czegostam. Między Polskimi stacjami podrożują 4 rodzaje pociągów:
@@ -407,7 +408,7 @@ Czy rodzaj pociągu ma znaczenie w opóźnieniach? Sprawdzmy to na podstawie cze
 
 - EIC (Express InterCity) – szybkie pociągi ekspresowe łączące główne miasta w kraju i za granicą.
 
--  IC (InterCity) – pociągi dalekobieżne o podwyższonym komforcie, kursujące między większymi i mniejszymi ośrodkami.
+- IC (InterCity) – pociągi dalekobieżne o podwyższonym komforcie, kursujące między większymi i mniejszymi ośrodkami.
 
 - TLK (Twoje Linie Kolejowe) – kategoria ekonomiczna z rozbudowaną siatką połączeń i większą liczbą postojów.
 
