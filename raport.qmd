@@ -504,7 +504,7 @@ dane_rodzaje_pociagow <- dane_wspolne |>
   group_by(kategoria) |>
   summarise(
     liczba_odcinkow = n(),
-    sredni_przyrost = round(mean(delta_opoznienia_min), 2),
+    sredni_przyrost = round(mean(opoznienie_min), 2),
     odsetek_opoznien = round(mean(delta_opoznienia_min > 0) * 100, 1)
   ) |>
   arrange(desc(sredni_przyrost))
@@ -516,7 +516,7 @@ knitr::kable(
 )
 ```
 
-Przeprowadzona analiza wskazuje, że kategoria pociągu ma wyraźny wpływ zarówno na częstość powstawania opóźnień, jak i na skalę ich narastania na poszczególnych odcinkach trasy. Najbardziej podatne na zakłócenia okazały się szybkie pociągi ekspresowe **EIC**, dla których średni przyrost opóźnienia wyniósł **1,23 min**, a opóźnienie wzrosło na **19,3%** badanych przejazdów — co można wiązać z napiętym rozkładem jazdy i niewielką rezerwą czasową przy dużych prędkościach przelotowych. Z kolei dominująca w całym zbiorze kategoria **IC** (4 409 przejazdów) oraz składy **EIP** (359 przejazdów) wykazują znacznie wyższą stabilność ruchu, osiągając średni przyrost odpowiednio **0,09 min** oraz **0,31 min** (przy **15,8%** oraz **16,7%** odcinków z przyrostem opóźnienia). Najniższy odsetek opóźnień (**2,4%**) oraz ujemny średni przyrost (**-0,05 min**, oznaczający średnio minimalne nadrabianie czasu) odnotowano w kategorii **TLK**, jednak niewielka reprezentacja tych pociągów w próbie (42 przejazdy) nakazuje ostrożność przy uogólnianiu tego wyniku.
+Przeprowadzona analiza wskazuje, że kategoria pociągu ma wyraźny wpływ zarówno na częstość powstawania opóźnień, jak i na skalę ich narastania na poszczególnych odcinkach trasy. Najbardziej podatne na zakłócenia okazały się szybkie pociągi ekspresowe **EIC**, dla których średni przyrost opóźnienia wyniósł **8,27 min**, a opóźnienie wzrosło na **19,3%** badanych przejazdów — co można wiązać z napiętym rozkładem jazdy i niewielką rezerwą czasową przy dużych prędkościach przelotowych. Z kolei dominująca w całym zbiorze kategoria **IC** (4 409 przejazdów) oraz składy **EIP** (359 przejazdów) wykazują znacznie wyższą stabilność ruchu, osiągając średni przyrost odpowiednio **4,26 min** oraz **4,39 min** (przy **15,8%** oraz **16,7%** odcinków z przyrostem opóźnienia). Najniższy odsetek opóźnień (**2,4%**) oraz średni przyrost (**0,04 min**) odnotowano w kategorii **TLK**, jednak niewielka reprezentacja tych pociągów w próbie (42 przejazdy) nakazuje ostrożność przy uogólnianiu tego wyniku.
 
 ### 3.2.2 Wpływ infrastruktury
 
@@ -527,6 +527,8 @@ Na analizowanych odcinkach sieci kolejowej występowały utrudnienia infrastrukt
 #| fig-cap: "Długość zamkniętego toru a generowane opóźnienia"
 #| fig-align: center
 #| echo: false
+#| fig-width: 4.5
+#| fig-height: 2.5
 
 dane_wplyw <- dane_wspolne |>
   filter(czy_zamkniecie_toru, dlugosc_zamkniecia_km > 0)
@@ -546,13 +548,15 @@ ggplot(
   )
 ```
 
-Na pierwszym wykresie przedstawiono zależność między długością zamknięcia toru a przyrostem opóźnienia na odcinku. Linia regresji liniowej przebiega niemal płasko na poziomie 0 minut, co oznacza brak liniowej zależności między tymi zmiennymi. W praktyce oznacza to, że planowane zamknięcia torowe są z góry uwzględniane w konstrukcji rozkładu jazdy (poprzez wydłużenie rozkładowego czasu przejazdu), a pojedyncze skrajne opóźnienia wynikają z nagłych zdarzeń punktowych, a nie z samej długości remontowanego odcinka.
+Na pierwszym wykresie przedstawiono zależność między długością zamknięcia toru a przyrostem opóźnienia na odcinku. Linia regresji liniowej przebiega niemal płasko na poziomie 0 minut, co oznacza brak liniowej zależności między tymi zmiennymi. Możliwe, że znaczenie mają również inne czynniki, takie jak charakter utrudnienia, organizacja ruchu czy rezerwy czasowe w rozkładzie jazdy. Ich wpływu nie można jednak jednoznacznie ocenić na podstawie przeprowadzonych badań.
 
 ```{r}
 #| label: fig-ograniczenie
 #| fig-cap: "Długość ograniczenia prędkości a generowane opóźnienia"
 #| fig-align: center
 #| echo: false
+#| fig-width: 4.5
+#| fig-height: 2.5
 
 dane_ograniczenie <- dane_wspolne |>
   filter(ograniczenie_predkosci, dlugosc_ograniczenia_km > 0)
@@ -572,9 +576,7 @@ ggplot(
   )
 ```
 
-Z kolei w przypadku odcinków objętych ograniczeniem prędkości (drugi wykres) linia trendu wykazuje delikatne nachylenie dodatnie — wraz ze wzrostem długości odcinka z ograniczeniem nieznacznie rośnie średni przyrost opóźnienia. Sugeruje to, że doraźne ograniczenia prędkości (np. wprowadzane z powodu stanu technicznego nawierzchni) nie zawsze mają pełne pokrycie w rezerwach czasowych rozkładu jazdy.
-
-W analizowanym zbiorze nie zaobserwowano wyraźnej liniowej zależności między długością zamknięcia torowego a przyrostem opóźnienia. Możliwe, że znaczenie mają również inne czynniki, takie jak charakter utrudnienia, organizacja ruchu czy rezerwy czasowe w rozkładzie jazdy. Ich wpływu nie można jednak jednoznacznie ocenić na podstawie przeprowadzonych badań.
+Z kolei w przypadku odcinków objętych ograniczeniem prędkości (drugi wykres) linia trendu wykazuje delikatne nachylenie dodatnie, czyli wraz ze wzrostem długości odcinka z ograniczeniem nieznacznie rośnie średni przyrost opóźnienia. Sugeruje to, że doraźne ograniczenia prędkości (np. wprowadzane z powodu stanu technicznego nawierzchni) nie zawsze mają pełne pokrycie w rezerwach czasowych rozkładu jazdy.
 
 ### 3.2.3 Analiza geograficzna
 
@@ -676,7 +678,7 @@ ggplot() +
 
 Na powyższej mapie przedstawiono wszystkie stacje kolejowe ujęte w badaniu, z wyróżnieniem największych aglomeracji. Wielkość każdego punktu odpowiada liczbie obsłużonych kursów (im większy okrąg, tym większe natężenie ruchu), natomiast kolor odzwierciedla średnie opóźnienie pociągów na danej stacji.
 
-Z wykresu wynika, że w większych ośrodkach kolejowych przeciętne opóźnienia są wyższe i bardziej skupione niż na przypadkowych, mniejszych przystankach. Widać również wyraźne zróżnicowanie regionalne — największe natężenie ruchu koncentruje się w centrum kraju, natomiast wyższe średnie opóźnienia częściej pojawiają się w południowej i południowo-zachodniej Polsce. Takie zróżnicowanie regionalne sugeruje dodatkowy wpływ pogody lub specyfiki taboru, co zostanie sprawdzone w kolejnych sekcjach analizy. Na mapie widoczne są także pojedyncze wartości odstające - przykładowo na samym południu kraju znajduje się stacja o bardzo wysokim średnim opóźnieniu, położona poza głównymi trasami kolejowymi (prawdopodobnie w rejonie górskim lub na końcu lokalnej trasy, gdzie pojedyncze zdarzenie mocno zawyża średnią).
+Z wykresu wynika, że w większych ośrodkach kolejowych przeciętne opóźnienia są wyższe i bardziej skupione niż na przypadkowych, mniejszych przystankach. Widać również wyraźne zróżnicowanie regionalne. Największe natężenie ruchu koncentruje się w centrum kraju, natomiast wyższe średnie opóźnienia częściej pojawiają się w południowej i południowo-zachodniej Polsce. Takie zróżnicowanie regionalne sugeruje dodatkowy wpływ pogody lub specyfiki taboru, co zostanie sprawdzone w kolejnych sekcjach analizy. Na mapie widoczne są także pojedyncze wartości odstające - przykładowo na samym południu kraju znajduje się stacja o bardzo wysokim średnim opóźnieniu, położona poza głównymi trasami kolejowymi (prawdopodobnie w rejonie górskim lub na końcu lokalnej trasy, gdzie pojedyncze zdarzenie mocno zawyża średnią).
 
 ```{r}
 #| label: wykres-aglomeracje
