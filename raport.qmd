@@ -33,7 +33,9 @@ Połączenie informacji z tych trzech obszarów umożliwia analizowanie opóźni
 
 Pierwotny zbiór danych obejmuje 57 zmiennych opisujących ruch kolejowy, infrastrukturę oraz pogodę. Ze względu na wysoką szczegółowość surowego pliku i powtarzalność części informacji technicznych, na etapie czyszczenia danych wyselekcjonowano 17 najważniejszych zmiennych, a następnie wzbogacono je o dodatkowe wskaźniki pochodne, uzyskując ostatecznie 19 zmiennych poddanych właściwej analizie.
 
-Zastosowany zestaw zmiennych obejmuje zarówno cechy ilościowe (wyrażone w minutach, kilometrach, stopniach Celsjusza oraz procentach), jak i cechy jakościowe (kategorie pociągów oraz zmienne binarne informujące o wystąpieniu danego zjawiska). Główne analizowane miary to przyrost opóźnienia na odcinku, długość zamknięć torowych i ograniczeń prędkości, temperatura powietrza oraz występowanie silnych opadów atmosferycznych.
+Zastosowany zestaw zmiennych obejmuje zarówno cechy ilościowe (wyrażone w minutach, kilometrach, stopniach Celsjusza oraz procentach), jak i cechy jakościowe (kategorie pociągów oraz zmienne binarne informujące o wystąpieniu danego zjawiska). Główne analizowane miary to przyrost opóźnienia na odcinku, długość zamknięć torowych i ograniczeń prędkości czy temperatura powietrza.
+
+W ujęciu teoretycznym zmienne opisujące dystans, długość zamknięć torowych oraz opóźnienie odjazdu przyjmują wartości nieujemne (pociąg nie może odjechać przed czasem rozkładowym), zmiana opóźnienia na odcinku może przyjmować zarówno wartości ujemne (nadrobienie czasu), jak i dodatnie, natomiast temperatura powietrza może przyjmować dowolne wartości rzeczywiste. Na etapie przygotowania zbioru zweryfikowano kompletność rekordów i usunięto obserwacje zawierające braki danych (NA) w kluczowych zmiennych analizowanych w dalszej części raportu, uzyskując ostatecznie spójną próbę liczącą 4950 przejazdów.
 
 ## 1.4. Pytania badawcze
 
