@@ -477,6 +477,12 @@ Poniższa tabela przedstawia zestawienie kluczowych miar punktualności w podzia
 - **Odsetek opóźnień \[%\]** – procent przejazdów w danej kategorii, na których odnotowano przyrost opóźnienia.
 
 ```{r}
+#| label: tbl-opoznienia
+#| tbl-cap: "Kategoria pociągu a generowane przez nią opóźnienia"
+#| tbl-align: center
+#| echo: false
+#| tbl-cap-location: bottom
+
 dane_rodzaje_pociagow <- dane_wspolne |>
   group_by(kategoria) |>
   summarise(
@@ -500,6 +506,11 @@ Przeprowadzona analiza wskazuje, że kategoria pociągu ma wyraźny wpływ zaró
 Na analizowanych odcinkach sieci kolejowej występowały utrudnienia infrastrukturalne w postaci tymczasowych zamknięć torowych oraz punktowych lub odcinkowych ograniczeń prędkości. Celem tej części badania jest sprawdzenie, czy długość odcinka objętego pracami lub ograniczeniem wpływa na przyrost opóźnienia pociągu na danym fragmencie trasy.
 
 ```{r}
+#| label: fig-zamkniecie
+#| fig-cap: "Długość zamkniętego toru a generowane opóźnienia"
+#| fig-align: center
+#| echo: false
+
 dane_wplyw <- dane_wspolne |>
   filter(czy_zamkniecie_toru, dlugosc_zamkniecia_km > 0)
 
@@ -521,6 +532,11 @@ ggplot(
 Na pierwszym wykresie przedstawiono zależność między długością zamknięcia toru a przyrostem opóźnienia na odcinku. Linia regresji liniowej przebiega niemal płasko na poziomie 0 minut, co oznacza brak liniowej zależności między tymi zmiennymi. W praktyce oznacza to, że planowane zamknięcia torowe są z góry uwzględniane w konstrukcji rozkładu jazdy (poprzez wydłużenie rozkładowego czasu przejazdu), a pojedyncze skrajne opóźnienia wynikają z nagłych zdarzeń punktowych, a nie z samej długości remontowanego odcinka.
 
 ```{r}
+#| label: fig-ograniczenie
+#| fig-cap: "Długość ograniczenia prędkości a generowane opóźnienia"
+#| fig-align: center
+#| echo: false
+
 dane_ograniczenie <- dane_wspolne |>
   filter(ograniczenie_predkosci, dlugosc_ograniczenia_km > 0)
 
@@ -546,12 +562,11 @@ W analizowanym zbiorze nie zaobserwowano wyraźnej liniowej zależności między
 ## 3.3.3 Analiza geograficzna
 
 ```{r}
-#| label: tabela-miasta
+
+#| echo: false
 #| message: false
 #| warning: false
 
-library(knitr)
-library(tinytable)
 
 statystyki_stacji <- dane_wspolne |>
   group_by(stacja, szerokosc_geo, dlugosc_geo, czy_wezel) |>
@@ -566,31 +581,15 @@ statystyki_stacji <- dane_wspolne |>
   filter(liczba_kursow>=10) |>
   arrange(-srednie_opoznienie)
 
-#statystyki_stacji |>
-#  filter(liczba_kursow >= 10) |>
-#  slice_head(n = 10) |>
-#  mutate(czy_wezel = ifelse(czy_wezel, "Tak", "Nie")) |>
-#  select(
-#    Stacja = stacja,
-#    `Węzeł` = czy_wezel,
-#    `Kursy` = liczba_kursow,
-#    `Śr. opóźn. [min]` = srednie_opoznienie,
-#    `Mediana [min]` = mediana_opoznienia,
-#    `Przyrost [min]` = srednia_zmiana,
-#    `> 5 min [%]` = odsetek_opoznionych_5min
-#  ) |>
-# tt(
-#    caption = "10 stacji o najwyższym średnim opóźnieniu (min. 15 kursów)",
-#    digits = 1
-#  ) |>
-#  style_tt(i = 0, bold = TRUE) |>
-#  style_tt(i = seq(1, 15, by = 2), background = "#F6F6F9")
 ```
 
 ```{r}
 #| label: mapa-polski
+#| fig-cap: "Przestrzenny rozkład opóźnień pociągów PKP Intercity"
 #| fig-width: 8
 #| fig-height: 7
+#| fig-align: center
+#| echo: false
 #| message: false
 #| warning: false
 
@@ -655,10 +654,6 @@ ggplot() +
     legend.position = "right",
     plot.title = element_text(face = "bold", size = 13, hjust = 0.5),
     plot.subtitle = element_text(size = 10, color = "grey40", hjust = 0.5)
-  ) +
-  labs(
-    title = "Przestrzenny rozkład opóźnień pociągów PKP Intercity",
-    subtitle = "Wielkość bąbla oznacza natężenie ruchu, a intensywność koloru średnie opóźnienie"
   )
 ```
 
@@ -670,6 +665,7 @@ Z wykresu wynika, że w większych ośrodkach kolejowych przeciętne opóźnieni
 #| label: wykres-aglomeracje
 #| fig-width: 7.5
 #| fig-height: 4.5
+#| fig-cap: "Boxploty dotyczące wielkości stacji"
 #| message: false
 #| warning: false
 
