@@ -114,7 +114,7 @@ dane_wspolne <- dane_raw |>
 
 ## 2.1. Selekcja, czyszczenie i łączenie danych
 
-Pierwotny zbiór danych obejmuje 57 zmiennych opisujących ruch kolejowy, infrastrukturę oraz warunki pogodowe. Ze względu na wysoką szczegółowość surowych danych oraz powtarzalność części informacji technicznych dokonano selekcji zmiennych, nadano im spójne polskie nazwy oraz zweryfikowano poprawność typów kolumn (zmienne liczbowe, logiczne oraz tekstowe/kategoryczne). 
+Pierwotny zbiór danych obejmuje 57 zmiennych opisujących ruch kolejowy, infrastrukturę oraz warunki pogodowe. Ze względu na wysoką szczegółowość surowych danych oraz powtarzalność części informacji technicznych dokonano selekcji zmiennych, nadano im spójne polskie nazwy oraz zweryfikowano poprawność typów kolumn (zmienne liczbowe, logiczne oraz tekstowe/kategoryczne).
 
 Na etapie przygotowania danych sprawdzono kompletność rekordów i usunięto obserwacje zawierające braki danych ('NA') w kluczowych analizowanych polach. Następnie zbiór przejazdów połączono z bazą współrzędnych geograficznych stacji kolejowych, uzyskując ostatecznie spójną tablicę składającą się z **13 zmiennych** i **4950 kompletnych obserwacji**.
 
@@ -123,20 +123,32 @@ Na etapie przygotowania danych sprawdzono kompletność rekordów i usunięto ob
 W ostatecznym zbiorze uwzględniono zarówno zmienne ilościowe (ciągłe), jak i zmienne jakościowe (kategoryczne oraz binarne), obejmujące trzy główne obszary tematyczne:
 
 **Zmienne ilościowe:**
-* `opoznienie_min` – wielkość opóźnienia pociągu przy odjeździe z poprzedniej stacji [min]; przyjmuje teoretycznie wartości nieujemne, ponieważ pociąg nie może odjechać przed czasem rozkładowym,
-* `delta_opoznienia_min` – zmiana opóźnienia na kolejnym odcinku trasy [min]; przyjmuje wartości rzeczywiste: ujemne oznaczają nadrobienie czasu, zero oznacza brak zmian, a dodatnie – narastanie opóźnienia,
-* `dlugosc_trasy` – skumulowany dystans przebyty od stacji początkowej [km]; wartości nieujemne,
-* `dlugosc_zamkniecia_km` – długość odcinka objętego zamknięciem torowym [km]; wartości nieujemne,
-* `dlugosc_ograniczenia_km` – długość odcinka objętego tymczasowym ograniczeniem prędkości [km]; wartości nieujemne,
-* `temperatura_c` – godzinowa temperatura powietrza w trakcie kursu [°C]; teoretycznie dowolna wartość rzeczywista,
-* `szerokosc_geo` oraz `dlugosc_geo` – współrzędne geograficzne stacji kolejowej wyrażone w stopniach dziesiętnych.
+
+- `opoznienie_min` – wielkość opóźnienia pociągu przy odjeździe z poprzedniej stacji \[min\]; przyjmuje teoretycznie wartości nieujemne, ponieważ pociąg nie może odjechać przed czasem rozkładowym,
+
+- `delta_opoznienia_min` – zmiana opóźnienia na kolejnym odcinku trasy \[min\]; przyjmuje wartości rzeczywiste: ujemne oznaczają nadrobienie czasu, zero oznacza brak zmian, a dodatnie – narastanie opóźnienia,
+
+- `dlugosc_trasy` – skumulowany dystans przebyty od stacji początkowej \[km\]; wartości nieujemne,
+
+- `dlugosc_zamkniecia_km` – długość odcinka objętego zamknięciem torowym \[km\]; wartości nieujemne,
+
+- `dlugosc_ograniczenia_km` – długość odcinka objętego tymczasowym ograniczeniem prędkości \[km\]; wartości nieujemne,
+
+- `temperatura_c` – godzinowa temperatura powietrza w trakcie kursu \[°C\]; teoretycznie dowolna wartość rzeczywista,
+
+- `szerokosc_geo` oraz `dlugosc_geo` – współrzędne geograficzne stacji kolejowej wyrażone w stopniach dziesiętnych.
 
 **Zmienne jakościowe i identyfikujące:**
-* `stacja` – nazwa stacji kolejowej,
-* `kategoria` – kategoria handlowa pociągu PKP Intercity (4 poziomy: `EIP`, `EIC`, `IC`, `TLK`),
-* `czy_zamkniecie_toru` – zmienna binarna informująca o wystąpieniu zamknięcia torowego na odcinku,
-* `ograniczenie_predkosci` – zmienna binarna informująca o wystąpieniu ograniczenia prędkości,
-* `czy_wezel` – zmienna binarna określająca, czy dana stacja pełni funkcję dużego węzła kolejowego.
+
+- `stacja` – nazwa stacji kolejowej,
+
+- `kategoria` – kategoria handlowa pociągu PKP Intercity (4 poziomy: `EIP`, `EIC`, `IC`, `TLK`),
+
+- `czy_zamkniecie_toru` – zmienna binarna informująca o wystąpieniu zamknięcia torowego na odcinku,
+
+- `ograniczenie_predkosci` – zmienna binarna informująca o wystąpieniu ograniczenia prędkości,
+
+- `czy_wezel` – zmienna binarna określająca, czy dana stacja pełni funkcję dużego węzła kolejowego.
 
 # 3. Analiza zmiennych
 
@@ -719,15 +731,15 @@ Podsumowując, duże aglomeracje generują nieco wyższy, ale bardzo stabilny i 
 
 # 4. Podsumowanie i wnioski
 
-### 4.1 Odpowiedzi na pytania badawcze
+## 4.1 Odpowiedzi na pytania badawcze
 
 Zestawienie wyników wszystkich przeprowadzonych analiz pokazuje, że punktualność pociągów PKP Intercity jest zjawiskiem złożonym i zależy od wielu czynników. Nie zaobserwowano jednego analizowanego parametru, który samodzielnie wyjaśniałby powstawanie wszystkich opóźnień.
 
-Szczególnie interesująca okazała się dynamika zmian opóźnienia podczas przejazdu. Pociągi mogą częściowo nadrabiać stracony czas, jednak wraz z pokonywaniem kolejnych kilometrów rośnie obserwowany poziom opóźnień. Sugeruje to, że długość realizowanej trasy jest istotnym elementem, który warto uwzględniać podczas analizowania punktualności połączeń dalekobieżnych.
+Szczególnie interesująca okazała się dynamika zmian opóźnienia podczas przejazdu. Pociągi są w stanie częściowo nadrabiać drobne straty czasowe dzięki rezerwom rozkładowym, jednak przy większych zakłóceniach oraz wraz z pokonywaniem kolejnych kilometrów od stacji początkowej obserwowany poziom opóźnień systematycznie rośnie. Sugeruje to, że długość realizowanej trasy jest istotnym elementem, który warto uwzględniać podczas analizowania punktualności połączeń dalekobieżnych. Jednocześnie w badanym zbiorze dominowały umiarkowane, dodatnie temperatury powietrza, które nie wykazały zauważalnego wpływu na czas jazdy — ewentualne oddziaływanie warunków termicznych mogłoby ujawnić się dopiero przy ekstremalnych zjawiskach pogodowych, takich jak silne mrozy lub upały.
 
-Widoczne różnice pomiędzy kategoriami pociągów oraz stacjami wskazują również, że punktualność nie rozkłada się równomiernie w całym badanym zbiorze. Warto zatem analizować ją nie tylko jako ogólną wartość dla przewoźnika, ale również z uwzględnieniem rodzaju połączenia i miejsca realizacji przejazdu.
+Widoczne różnice pomiędzy kategoriami pociągów, charakterem utrudnień na trasie oraz wielkością stacji wskazują również, że punktualność nie rozkłada się równomiernie w całym badanym zbiorze. O ile planowane zamknięcia torowe wydają się skutecznie uwzględniane w konstrukcji rozkładu jazdy, o tyle doraźne ograniczenia prędkości sprzyjają niewielkiemu narastaniu opóźnień, a poszczególne kategorie składów różnią się podatnością na zakłócenia. Podobnie w ujęciu przestrzennym duże węzły kolejowe charakteryzują się wyższym, lecz bardziej stabilnym poziomem opóźnień, podczas gdy na mniejszych stacjach częściej dochodzi do pojedynczych, wyraźnych odchyleń od rozkładu. Warto zatem analizować punktualność nie tylko jako ogólną wartość dla przewoźnika, ale również z uwzględnieniem rodzaju połączenia, warunków na linii i miejsca realizacji przejazdu.
 
-Uzyskane wyniki mogą stanowić punkt wyjścia do dalszego badania organizacji ruchu kolejowego. Szczególnie przydatne byłoby dokładniejsze przeanalizowanie przyczyn powstawania opóźnień, rezerw czasowych w rozkładach jazdy oraz wpływu kilku jednocześnie występujących utrudnień.
+Przeprowadzone badanie potwierdza, że punktualność w transporcie kolejowym jest zjawiskiem wielowymiarowym, wymagającym kompleksowego podejścia zarówno na etapie planowania rozkładów jazdy, jak i bieżącego zarządzania ruchem.
 
 # 5. Bibliografia
 
